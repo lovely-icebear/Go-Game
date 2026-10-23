@@ -3,9 +3,9 @@ using namespace std;
 
 struct Board {
     int sizeBoard;
-    vector<vector<int>> board;
+    vector<vector<int>> state;
     Board(int _sizeBoard = 9) {
         sizeBoard = _sizeBoard;
-        board.resize(_sizeBoard, vector<int>(_sizeBoard, 0));
+        state.resize(_sizeBoard, vector<int>(_sizeBoard, 0));
     }
 };
