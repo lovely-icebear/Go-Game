@@ -1,11 +1,21 @@
-#include <bits/stdc++.h>
-using namespace std;
+#pragma once
+#include <vector>
 
-struct Board {
-    int sizeBoard;
-    vector<vector<int>> state;
-    Board(int _sizeBoard = 9) {
-        sizeBoard = _sizeBoard;
-        state.resize(_sizeBoard, vector<int>(_sizeBoard, 0));
-    }
+enum class Piece { Empty = 0, Black = 1, White = 2 };
+enum class Turn { peopleA = 1, peopleB = 2 };
+
+struct Point { int r, c; };
+
+class Board {
+public:
+    explicit Board(int size = 9);
+
+    int  getSize() const;
+    Piece at(int r, int c) const;
+    void colorBoard(int r, int c, int color); 
+    void makeMove(int r, int c);
+    bool notValidMove(int r, int c) const;
+private:
+    int size, turn;
+    std::vector<std::vector<Piece>> grid;
 };
