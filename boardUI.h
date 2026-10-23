@@ -1,0 +1,99 @@
+
+#pragma once
+
+#include <SFML/Graphics.hpp>
+#include <algorithm>
+#include "board.h"
+
+struct BoardUI {
+    // Fixed board dimensions
+    static constexpr float BOARD_SIZE = 560.f;
+    static constexpr float PADDING = 35.f;
+    static constexpr float LINE_WIDTH = 2.f;
+
+    static constexpr float X = 100.f;
+    static constexpr float Y = 60.f;
+
+    const Board& board;
+
+    BoardUI(const Board& b) : board(b) {}
+
+    void draw(sf::RenderWindow& window) const {
+        int n = board.sizeBoard;
+
+        if (n < 2) return;
+
+        // Automatically calculate spacing
+        float step = (BOARD_SIZE - 2 * PADDING) / (n - 1);
+
+        // Automatically calculate stone radius
+        float radius = std::min(step * 0.42f, PADDING - 2.f);
+
+        // Board background
+        sf::RectangleShape background(
+            {BOARD_SIZE, BOARD_SIZE}
+        );
+
+        background.setPosition({X, Y});
+        background.setFillColor(sf::Color(222, 184, 135));
+        window.draw(background);
+
+        // Grid
+        for (int i = 0; i < n; i++) {
+            float x = X + PADDING + i * step;
+            float y = Y + PADDING + i * step;
+
+            sf::RectangleShape vertical(
+                {LINE_WIDTH, BOARD_SIZE - 2 * PADDING}
+            );
+
+            vertical.setPosition({
+                x - LINE_WIDTH / 2,
+                Y + PADDING
+            });
+
+            vertical.setFillColor(sf::Color::Black);
+            window.draw(vertical);
+
+            sf::RectangleShape horizontal(
+                {BOARD_SIZE - 2 * PADDING, LINE_WIDTH}
+            );
+
+            horizontal.setPosition({
+                X + PADDING,
+                y - LINE_WIDTH / 2
+            });
+
+            horizontal.setFillColor(sf::Color::Black);
+            window.draw(horizontal);
+        }
+
+        // Stones
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                int type = board.state[i][j];
+
+                if (type == 0) continue;
+                if (type != 1 && type != 2) continue;
+
+                sf::CircleShape stone(radius);
+                stone.setOrigin({radius, radius});
+
+                stone.setPosition({
+                    X + PADDING + (j) * step,
+                    Y + PADDING + (i) * step
+                });
+
+                if (type == 1) {
+                    stone.setFillColor(sf::Color::White);
+                    stone.setOutlineColor(sf::Color::Black);
+                    stone.setOutlineThickness(1.f);
+                } else {
+                    stone.setFillColor(sf::Color::Black);
+                }
+
+                window.draw(stone);
+            }
+        }
+    }
+};
