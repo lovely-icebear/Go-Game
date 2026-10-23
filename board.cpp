@@ -1,4 +1,4 @@
-#include "Board.h"
+#include "board.h"
 
 Board::Board(int s) : size(s), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
 
@@ -17,6 +17,11 @@ bool Board::notValidMove(int r, int c) const {
 
 void Board::makeMove(int r, int c) {
     if (notValidMove(r, c)) return;
-    if (turn == Turn::peopleA) grid[r][c] = Piece::White;
-    else grid[r][c] = Piece::Black;
+    if (turn == Turn::peopleA) {
+        grid[r][c] = Piece::White;
+        turn = Turn::peopleB;
+    } else {
+        grid[r][c] = Piece::Black;
+        turn = Turn::peopleA;
+    }
 }

@@ -16,8 +16,8 @@ int main() {
     Board board(5);
     BoardUI ui(board);
 
-    board.state[2][3] = 1;
-    board.state[4][4] = 2;
+    board.makeMove(1,1);
+    board.makeMove(1,2);
 
     while (window.isOpen()) {
         while (const auto event = window.pollEvent()) {

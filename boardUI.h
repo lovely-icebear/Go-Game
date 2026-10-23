@@ -19,7 +19,7 @@ struct BoardUI {
     BoardUI(const Board& b) : board(b) {}
 
     void draw(sf::RenderWindow& window) const {
-        int n = board.sizeBoard;
+        int n = board.getSize();
 
         if (n < 2) return;
 
@@ -71,10 +71,10 @@ struct BoardUI {
         // Stones
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                int type = board.state[i][j];
+                Piece type = board.at(i,j);
 
-                if (type == 0) continue;
-                if (type != 1 && type != 2) continue;
+                if (type == Piece::Empty) continue;
+                if (type != Piece::Black && type != Piece::White) continue;
 
                 sf::CircleShape stone(radius);
                 stone.setOrigin({radius, radius});
@@ -84,7 +84,7 @@ struct BoardUI {
                     Y + PADDING + (i) * step
                 });
 
-                if (type == 1) {
+                if (type == Piece::White) {
                     stone.setFillColor(sf::Color::White);
                     stone.setOutlineColor(sf::Color::Black);
                     stone.setOutlineThickness(1.f);
