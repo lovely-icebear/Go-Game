@@ -16,6 +16,7 @@ public:
     void makeMove(int r, int c);
     bool notValidMove(int r, int c) const;
 private:
-    int size, turn;
+    int size;
+    Turn turn;
     std::vector<std::vector<Piece>> grid;
 };
