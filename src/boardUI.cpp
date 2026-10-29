@@ -1,6 +1,10 @@
 #include "boardUI.h"
 
-BoardUI::BoardUI(Board& b) : board(b) {}
+BoardUI::BoardUI(Board& b) : board(b) {
+    if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
+        throw std::runtime_error("Cannot load font");
+    }
+}
 
 void BoardUI::draw(sf::RenderWindow& window) const {
     int n = board.getSize();
@@ -79,6 +83,8 @@ void BoardUI::draw(sf::RenderWindow& window) const {
             window.draw(stone);
         }
     }
+    //Score
+    drawScore(window);
 }
 
 bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
@@ -112,4 +118,43 @@ bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
 
     // Execute move
     return board.makeMove(r, c);
+}
+
+void BoardUI::drawScore(sf::RenderWindow& window) const {
+    float panelX = X + BOARD_SIZE + 20.f;
+    float panelY = Y;
+
+    // Background
+    sf::RectangleShape panel({230.f, 150.f});
+    panel.setPosition({panelX, panelY});
+    panel.setFillColor(sf::Color(48, 56, 70));
+    window.draw(panel);
+
+    // Title
+    sf::Text title(font, "SCORE", 26);
+    title.setPosition({panelX + 20.f, panelY + 10.f});
+    title.setFillColor(sf::Color::White);
+    window.draw(title);
+
+    // Player A
+    sf::Text scoreA(
+        font,
+        "Player A: " + std::to_string(board.getScore(0)),
+        22
+    );
+
+    scoreA.setPosition({panelX + 20.f, panelY + 55.f});
+    scoreA.setFillColor(sf::Color::White);
+    window.draw(scoreA);
+
+    // Player B
+    sf::Text scoreB(
+        font,
+        "Player B: " + std::to_string(board.getScore(1)),
+        22
+    );
+
+    scoreB.setPosition({panelX + 20.f, panelY + 100.f});
+    scoreB.setFillColor(sf::Color::White);
+    window.draw(scoreB);
 }
