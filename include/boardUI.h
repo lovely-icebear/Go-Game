@@ -3,6 +3,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <algorithm>
+#include <cmath>
 #include "board.h"
 
 struct BoardUI {
@@ -14,9 +15,9 @@ struct BoardUI {
     static constexpr float X = 100.f;
     static constexpr float Y = 60.f;
 
-    const Board& board;
+    Board& board;
 
-    BoardUI(const Board& b) : board(b) {}
+    BoardUI(Board& b) : board(b) {}
 
     void draw(sf::RenderWindow& window) const {
         int n = board.getSize();
@@ -95,5 +96,38 @@ struct BoardUI {
                 window.draw(stone);
             }
         }
+    }
+    
+    bool handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
+        int n = board.getSize();
+        if (n < 2) return false;
+
+        // Convert mouse position to world coordinates
+        sf::Vector2f mouse = window.mapPixelToCoords(pixel);
+
+        float step = (BOARD_SIZE - 2 * PADDING) / (n - 1);
+        float radius = std::min(step * 0.42f, PADDING - 2.f);
+
+        // Find nearest intersection
+        int c = std::lround((mouse.x - X - PADDING) / step);
+        int r = std::lround((mouse.y - Y - PADDING) / step);
+
+        // Check board boundaries
+        if (r < 0 || r >= n || c < 0 || c >= n)
+            return false;
+
+        // Calculate intersection center
+        float centerX = X + PADDING + c * step;
+        float centerY = Y + PADDING + r * step;
+
+        float dx = mouse.x - centerX;
+        float dy = mouse.y - centerY;
+
+        // Check whether click is inside the circle
+        if (dx * dx + dy * dy > radius * radius)
+            return false;
+
+        // Execute move
+        return board.makeMove(r, c);
     }
 };
