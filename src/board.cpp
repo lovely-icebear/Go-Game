@@ -87,7 +87,12 @@ bool Board::makeMove(int r, int c) {
         grid = backup;
         return false;
     }
-
+    if (turn == Turn::peopleA) scoreA += capturedCount;
+    else scoreB += capturedCount;
     turn = (turn == Turn::peopleA) ? Turn::peopleB : Turn::peopleA;
     return true;
+}
+
+int Board::getScore(int people) {
+    return (people == 1 ? scoreA : scoreB);
 }
