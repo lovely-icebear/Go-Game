@@ -13,7 +13,7 @@ int main() {
 
     window.setFramerateLimit(60);
 
-    Board board(5);
+    Board board(9);
     BoardUI ui(board);
 
     board.makeMove(1,1);

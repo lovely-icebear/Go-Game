@@ -13,10 +13,13 @@ public:
     int  getSize() const;
     Piece at(int r, int c) const;
     void colorBoard(int r, int c, int color); 
-    void makeMove(int r, int c);
-    bool notValidMove(int r, int c) const;
+    bool makeMove(int r, int c);
 private:
     int size;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
+    std::vector<std::pair<int,int>> getGroup(int r, int c) const;
+    int countLiberties(const std::vector<std::pair<int,int>> &group) const;
+    bool inBounds(int x, int y) const;
+    bool isValidMove(int r, int c) const;
 };
