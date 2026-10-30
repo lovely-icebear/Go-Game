@@ -14,8 +14,9 @@ public:
     Piece at(int r, int c) const;
     void colorBoard(int r, int c, int color); 
     bool makeMove(int r, int c);
+    int getScore(int people);
 private:
-    int size;
+    int size, scoreA, scoreB;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
     std::vector<std::pair<int,int>> getGroup(int r, int c) const;
