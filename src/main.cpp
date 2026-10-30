@@ -3,6 +3,9 @@ using namespace std;
 
 #include "board.h"
 #include "boardUI.h"
+#include "screenState.h"
+#include "GameMode.h"
+#include "HomePage.h" 
 
 
 int main() {
@@ -13,27 +16,97 @@ int main() {
 
     window.setFramerateLimit(60);
 
+    sf::Font font;
+    if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
+        std::cerr << "Cannot load font\n";
+        return 1;
+    }
+
+    Screen screen = Screen::Home;
+    auto gameMode = GameMode::TwoPlayer;
+
     Board board(9);
     BoardUI ui(board);
+
+    HomePageButton homeButton;
+    GameModeButton gameModeButton;
 
     while (window.isOpen()) {
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
             }
-            
-            if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
-                if (mouse->button == sf::Mouse::Button::Left) {
-                    bool success = ui.handleClick(
-                        window,
-                        mouse->position
-                    );
+            if (screen == Screen::Home) {
+                if (const auto* mouse =
+                        event->getIf<sf::Event::MouseButtonPressed>()) {
+
+                    if (mouse->button == sf::Mouse::Button::Left) {
+                        sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
+
+                        if (homeButton.isModeClicked(pos)) {
+                            screen = Screen::ModeSelect;
+                        }
+                    }
                 }
             }
-        }
+            else if (screen == Screen::ModeSelect) {
+                if (const auto* mouse =
+                        event->getIf<sf::Event::MouseButtonPressed>()) {
 
+                    if (mouse->button == sf::Mouse::Button::Left) {
+                        sf::Vector2f pos =
+                            window.mapPixelToCoords(mouse->position);
+
+                        if (gameModeButton.isTwoPlayersModeButtonClicked(pos)) {
+                            gameMode = GameMode::TwoPlayer;
+                            board = Board(9);
+                            screen = Screen::Playing;
+                        }
+                    }
+                }
+            }
+            else if (screen == Screen::Playing) {
+                if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
+                    if (mouse->button == sf::Mouse::Button::Left) {
+                        bool success = ui.handleClick(
+                            window,
+                            mouse->position
+                        );
+                    }
+                }
+            }
+            
+        }
         window.clear(sf::Color(100, 150, 100));
-        ui.draw(window);
+        if (screen == Screen::Home) {
+            drawText(
+                window, font, "GO GAME",
+                60, {640.f, 180.f}
+            );
+
+            drawButton(
+                window,
+                font,
+                homeButton.getModeButton(),
+                "GAME MODE"
+            );
+        }
+        else if (screen == Screen::ModeSelect) {
+            drawText(
+                window, font, "SELECT GAME MODE",
+                50, {640.f, 180.f}
+            );
+
+            drawButton(
+                window,
+                font,
+                gameModeButton.getTwoPlayersModeButton(),
+                "2 PLAYERS"
+            );
+        }
+        else if (screen == Screen::Playing) {
+            ui.draw(window);
+        }
         window.display();
     }
 
