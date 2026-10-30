@@ -4,16 +4,20 @@
 #include <SFML/Graphics.hpp>
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <stdexcept>
 #include "board.h"
 
 class BoardUI {
 
 public:
     Board& board;
+    sf::Font font;
     BoardUI(Board& b);
 
     void draw(sf::RenderWindow& window) const;
     bool handleClick(const sf::RenderWindow& window, sf::Vector2i pixel);
+    void drawScore(sf::RenderWindow& window) const;
 
 private:
     // Fixed board dimensions
