@@ -1,6 +1,6 @@
 #include "board.h"
 
-Board::Board(int s) : size(s), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
+Board::Board(int s) : size(s), scoreA(0), scoreB(0), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};

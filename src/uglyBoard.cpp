@@ -24,9 +24,9 @@ void printBoard(const Board& b) {
 
 int main() {
     Board board(9);
-
     while (true) {
-        printBoard(board);
+        printBoard(board);        
+        cout << board.getScore(1) << ' ' << board.getScore(2) << endl;
         cout << "Nhap hang va cot (-1 de thoat): ";
         int r, c;
         if (!(cin >> r) || r == -1) break;
