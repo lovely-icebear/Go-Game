@@ -94,5 +94,5 @@ bool Board::makeMove(int r, int c) {
 }
 
 int Board::getScore(int people) {
-    return (people == 1 ? scoreA : scoreB);
+    return (people == 0 ? scoreA : scoreB);
 }
