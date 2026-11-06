@@ -63,7 +63,7 @@ int Board::countLiberties(const std::vector<std::pair<int,int>>& group) const { 
 bool Board::makeMove(int r, int c) {
     if (!isValidMove(r, c) || (r == KO_row && c == KO_col)) return false;
 
-    Piece me    = (turn == Turn::peopleA) ? Piece::White : Piece::Black;
+    Piece me    = (turn == Turn::peopleA) ? Piece::Black : Piece::White;
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
 
     auto backup = grid; // for roll-back    
