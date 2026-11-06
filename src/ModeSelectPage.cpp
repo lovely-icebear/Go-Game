@@ -7,7 +7,7 @@
 void drawModeSelect(
     sf::RenderWindow& window,
     const sf::Font& font,
-    const GameModeButton& gameModeButton
+    const ModeSelectButton& modeSelectButton
 ) {
     drawText(
         window, font, "SELECT GAME MODE",
@@ -16,14 +16,14 @@ void drawModeSelect(
 
     drawButton(
         window, font,
-        gameModeButton.getTwoPlayersModeButton(),
+        modeSelectButton.getTwoPlayersModeButton(),
         "2 PLAYERS"
     );
 
     drawButton(
         window,
         font,
-        gameModeButton.getBackButton(),
+        modeSelectButton.getBackButton(),
         "BACK"
     );
 }

@@ -29,7 +29,8 @@ int main() {
     BoardUI ui(board);
 
     HomePageButton homeButton;
-    GameModeButton gameModeButton;
+    ModeSelectButton modeSelectButton;
+    GamePageButton gamePageButton;
 
     while (window.isOpen()) {
         while (const auto event = window.pollEvent()) {
@@ -57,13 +58,13 @@ int main() {
                         sf::Vector2f pos =
                             window.mapPixelToCoords(mouse->position);
 
-                        if (gameModeButton.isTwoPlayersModeButtonClicked(pos)) {
+                        if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
                             gameMode = GameMode::TwoPlayer;
                             board = Board(9);
                             screen = Screen::Playing;
                         }
                         
-                        else if (gameModeButton.isBackButtonClicked(pos)) {
+                        else if (modeSelectButton.isBackButtonClicked(pos)) {
                             screen = Screen::Home;
                         }
                     }
@@ -76,6 +77,12 @@ int main() {
                             window,
                             mouse->position
                         );
+
+                        sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
+
+                        if (gamePageButton.isBackButtonClick(pos)) {
+                            screen = Screen::ModeSelect;
+                        }
                     }
                 }
             }
@@ -86,10 +93,10 @@ int main() {
             drawHome(window, font, homeButton);
         }
         else if (screen == Screen::ModeSelect) {
-            drawModeSelect(window, font, gameModeButton);
+            drawModeSelect(window, font, modeSelectButton);
         }
         else if (screen == Screen::Playing) {
-            drawPlaying(window, ui);
+            drawPlaying(window, ui, font, gamePageButton);
         }
         window.display();
     }

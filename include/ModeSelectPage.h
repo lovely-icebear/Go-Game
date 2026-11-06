@@ -4,7 +4,7 @@ enum class GameMode {
     TwoPlayer,
 };
 
-class GameModeButton {
+class ModeSelectButton {
 
 private:
     sf::FloatRect twoPlayersModeButton{
@@ -38,5 +38,5 @@ public:
 void drawModeSelect(
     sf::RenderWindow& window,
     const sf::Font& font,
-    const GameModeButton& gameModeButton
+    const ModeSelectButton& gameModeButton
 ); 
