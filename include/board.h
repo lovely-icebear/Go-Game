@@ -18,7 +18,7 @@ public:
     int getScore(Player player) const;
     Turn getTurn() const;
 private:
-    int size, scoreA, scoreB, KO_row, KO_col, consecutivePass;
+    int size, scoreA, scoreB, KO_row, KO_col;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
     std::vector<std::pair<int,int>> getGroup(int r, int c) const;
