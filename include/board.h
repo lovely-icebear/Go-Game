@@ -16,7 +16,7 @@ public:
     bool makeMove(int r, int c);
     int getScore(int people);
 private:
-    int size, scoreA, scoreB;
+    int size, scoreA, scoreB, KO_row, KO_col;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
     std::vector<std::pair<int,int>> getGroup(int r, int c) const;

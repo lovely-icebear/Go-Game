@@ -61,7 +61,7 @@ int Board::countLiberties(const std::vector<std::pair<int,int>>& group) const { 
 }
 
 bool Board::makeMove(int r, int c) {
-    if (!isValidMove(r, c)) return false;
+    if (!isValidMove(r, c) || (r == KO_row && c == KO_col)) return false;
 
     Piece me    = (turn == Turn::peopleA) ? Piece::White : Piece::Black;
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
@@ -69,6 +69,7 @@ bool Board::makeMove(int r, int c) {
     auto backup = grid; // for roll-back    
     grid[r][c] = me;
 
+    int last_cap_row = -1, last_cap_col = -1;
     // find groups near by that being captured
     int capturedCount = 0;
     for (int d = 0; d < 4; d++) {
@@ -76,17 +77,22 @@ bool Board::makeMove(int r, int c) {
         if (inBounds(nr, nc) && grid[nr][nc] == enemy) {
             auto group = getGroup(nr, nc);
             if (countLiberties(group) == 0) {
+                last_cap_row = group[0].first;
+                last_cap_col = group[0].second;
                 for (auto& p : group) grid[p.first][p.second] = Piece::Empty;
                 capturedCount += group.size();
             }
         }
     }
 
-    // ignore self-kill
+    // ignore suicide
     if (capturedCount == 0 && countLiberties(getGroup(r, c)) == 0) {
         grid = backup;
         return false;
     }
+    KO_row = KO_col = -1;
+    if (capturedCount == 1 && countLiberties(getGroup(r, c)) == 1 && getGroup(r, c).size() == 1) 
+        KO_row = last_cap_row, KO_col = last_cap_col;
     if (turn == Turn::peopleA) scoreA += capturedCount;
     else scoreB += capturedCount;
     turn = (turn == Turn::peopleA) ? Turn::peopleB : Turn::peopleA;
