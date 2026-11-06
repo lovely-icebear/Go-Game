@@ -4,7 +4,7 @@ enum class GameMode {
     TwoPlayer,
 };
 
-class GameModeButton {
+class ModeSelectButton {
 
 private:
     sf::FloatRect twoPlayersModeButton{
@@ -16,6 +16,7 @@ private:
     };
 
 public:
+    // TwoPlayer Mode Button
     bool isTwoPlayersModeButtonClicked(sf::Vector2f pos) const {
         return twoPlayersModeButton.contains(pos);
     }
@@ -23,4 +24,19 @@ public:
     const sf::FloatRect& getTwoPlayersModeButton() const {
         return twoPlayersModeButton;
     }
+
+    // Back button
+    bool isBackButtonClicked(sf::Vector2f pos) const {
+        return backButton.contains(pos);
+    }
+
+    const sf::FloatRect& getBackButton() const {
+        return backButton;
+    }
 };
+
+void drawModeSelect(
+    sf::RenderWindow& window,
+    const sf::Font& font,
+    const ModeSelectButton& gameModeButton
+); 

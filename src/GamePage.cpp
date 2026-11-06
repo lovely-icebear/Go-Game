@@ -1,0 +1,19 @@
+#pragma once
+#include "GamePage.h"
+#include "boardUI.h"
+#include "screenState.h"
+
+void drawPlaying(
+    sf::RenderWindow& window,
+    const BoardUI& ui,
+    const sf::Font& font,
+    GamePageButton& gamePageButton
+) {
+    ui.draw(window);
+
+    drawButton(
+        window, font,
+        gamePageButton.getBackButton(),
+        "BACK"
+    );
+}
