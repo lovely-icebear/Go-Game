@@ -1,3 +1,6 @@
 tempCodeRunnerFile.*
 /game
 /build/
+.vscode/
+go
+go.exe
