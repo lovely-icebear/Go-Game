@@ -10,13 +10,6 @@ enum class Screen {
     Playing
 };
 
-struct GameSession {
-    Board board;
-    BoardUI boardUI;
-
-    GameSession(int n);
-};
-
 void drawText(
     sf::RenderWindow& window,
     const sf::Font& font,

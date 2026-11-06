@@ -6,18 +6,18 @@
 #include <cmath>
 #include <string>
 #include <stdexcept>
-#include "board.h"
+#include "game.h"
 
 class BoardUI {
 
 public:
-    Board& board;
+    Game& game;
     sf::Font font;
-    BoardUI(Board& b);
-
+    explicit BoardUI(Game& g);
+    
     void draw(sf::RenderWindow& window) const;
     bool handleClick(const sf::RenderWindow& window, sf::Vector2i pixel);
-    void drawScore(sf::RenderWindow& window) const;
+    void drawScore(sf::RenderWindow& window) const; 
 
 private:
     // Fixed board dimensions

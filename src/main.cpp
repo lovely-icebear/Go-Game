@@ -1,4 +1,4 @@
-#include <bits/stdc++.h>
+#include <iostream>
 using namespace std;
 
 #include "board.h"
@@ -7,6 +7,7 @@ using namespace std;
 #include "ModeSelectPage.h"
 #include "HomePage.h" 
 #include "GamePage.h"
+#include "game.h"
 
 int main() {
     sf::RenderWindow window(
@@ -25,8 +26,8 @@ int main() {
     Screen screen = Screen::Home;
     auto gameMode = GameMode::TwoPlayer;
 
-    Board board(9);
-    BoardUI ui(board);
+    Game game(9);
+    BoardUI ui(game);
 
     HomePageButton homeButton;
     ModeSelectButton modeSelectButton;
@@ -60,7 +61,8 @@ int main() {
 
                         if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
                             gameMode = GameMode::TwoPlayer;
-                            board = Board(9);
+                            // board = Board(9);
+                            game = Game(9);
                             screen = Screen::Playing;
                         }
                         
@@ -82,6 +84,14 @@ int main() {
 
                         if (gamePageButton.isBackButtonClick(pos)) {
                             screen = Screen::ModeSelect;
+                        }
+                        
+                        else if (gamePageButton.isUndoButtonClick(pos)) {
+                            game.undo();
+                        }
+
+                        else if (gamePageButton.isRedoButtonClick(pos)) {
+                            game.redo();
                         }
                     }
                 }

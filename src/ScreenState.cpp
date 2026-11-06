@@ -1,7 +1,5 @@
 #include "screenState.h"
 
-GameSession::GameSession(int n) : board(n), boardUI(board) {}
-
 void drawText(
     sf::RenderWindow& window,
     const sf::Font& font,

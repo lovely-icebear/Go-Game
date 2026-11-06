@@ -1,13 +1,13 @@
 #include "boardUI.h"
 
-BoardUI::BoardUI(Board& b) : board(b) {
+BoardUI::BoardUI(Game& g) : game(g) {
     if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
         throw std::runtime_error("Cannot load font");
     }
 }
 
 void BoardUI::draw(sf::RenderWindow& window) const {
-    int n = board.getSize();
+    int n = game.getBoard().getSize();
 
     if (n < 2) return;
 
@@ -59,7 +59,7 @@ void BoardUI::draw(sf::RenderWindow& window) const {
     // Stones
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
-            Piece type = board.at(i,j);
+            Piece type = game.getBoard().at(i,j);
 
             if (type == Piece::Empty) continue;
             if (type != Piece::Black && type != Piece::White) continue;
@@ -88,7 +88,7 @@ void BoardUI::draw(sf::RenderWindow& window) const {
 }
 
 bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
-    int n = board.getSize();
+    int n = game.getBoard().getSize();
     if (n < 2) return false;
 
     // Convert mouse position to world coordinates
@@ -117,7 +117,7 @@ bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
         return false;
 
     // Execute move
-    return board.makeMove(r, c);
+    return game.play(r, c);
 }
 
 void BoardUI::drawScore(sf::RenderWindow& window) const {
@@ -139,7 +139,7 @@ void BoardUI::drawScore(sf::RenderWindow& window) const {
     // Player A
     sf::Text scoreA(
         font,
-        "Player A: " + std::to_string(board.getScore(Player::A)),
+        "Player A: " + std::to_string(game.getBoard().getScore(Player::A)),
         22
     );
 
@@ -150,7 +150,7 @@ void BoardUI::drawScore(sf::RenderWindow& window) const {
     // Player B
     sf::Text scoreB(
         font,
-        "Player B: " + std::to_string(board.getScore(Player::B)),
+        "Player B: " + std::to_string(game.getBoard().getScore(Player::B)),
         22
     );
 

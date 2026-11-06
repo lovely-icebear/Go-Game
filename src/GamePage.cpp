@@ -16,4 +16,16 @@ void drawPlaying(
         gamePageButton.getBackButton(),
         "BACK"
     );
+    
+    drawButton(
+        window, font,
+        gamePageButton.getUndoButton(),
+        "Undo"
+    );
+
+    drawButton(
+        window, font,
+        gamePageButton.getRedoButton(),
+        "Redo"
+    );
 }
