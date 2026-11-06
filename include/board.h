@@ -13,7 +13,6 @@ public:
 
     int  getSize() const;
     Piece at(int r, int c) const;
-    void colorBoard(int r, int c, int color); 
     bool makeMove(int r, int c);
     int getScore(Player player) const;
     Turn getTurn() const;
