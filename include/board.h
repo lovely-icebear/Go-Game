@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 
+enum class Player { A = 0, B = 1 };
 enum class Piece { Empty = 0, Black = 1, White = 2 };
 enum class Turn { peopleA = 1, peopleB = 2 };
 
@@ -14,9 +15,10 @@ public:
     Piece at(int r, int c) const;
     void colorBoard(int r, int c, int color); 
     bool makeMove(int r, int c);
-    int getScore(int people);
+    int getScore(Player player) const;
+    Turn getTurn() const;
 private:
-    int size, scoreA, scoreB, KO_row, KO_col;
+    int size, scoreA, scoreB, KO_row, KO_col, consecutivePass;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
     std::vector<std::pair<int,int>> getGroup(int r, int c) const;

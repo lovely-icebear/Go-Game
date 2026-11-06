@@ -139,7 +139,7 @@ void BoardUI::drawScore(sf::RenderWindow& window) const {
     // Player A
     sf::Text scoreA(
         font,
-        "Player A: " + std::to_string(board.getScore(0)),
+        "Player A: " + std::to_string(board.getScore(Player::A)),
         22
     );
 
@@ -150,7 +150,7 @@ void BoardUI::drawScore(sf::RenderWindow& window) const {
     // Player B
     sf::Text scoreB(
         font,
-        "Player B: " + std::to_string(board.getScore(1)),
+        "Player B: " + std::to_string(board.getScore(Player::B)),
         22
     );
 

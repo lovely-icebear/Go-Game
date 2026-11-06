@@ -1,6 +1,6 @@
 #include "board.h"
 
-Board::Board(int s) : size(s), scoreA(0), scoreB(0), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
+Board::Board(int s) : size(s), scoreA(0), scoreB(0), KO_row(-1), KO_col(-1), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};
@@ -99,6 +99,10 @@ bool Board::makeMove(int r, int c) {
     return true;
 }
 
-int Board::getScore(int people) {
-    return (people == 0 ? scoreA : scoreB);
+int Board::getScore(Player player) const {
+    return (player == Player::A ? scoreA : scoreB);
+}
+
+Turn Board::getTurn() const {
+    return turn; 
 }
