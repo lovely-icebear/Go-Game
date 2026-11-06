@@ -4,9 +4,9 @@ using namespace std;
 #include "board.h"
 #include "boardUI.h"
 #include "screenState.h"
-#include "GameMode.h"
+#include "ModeSelectPage.h"
 #include "HomePage.h" 
-
+#include "GamePage.h"
 
 int main() {
     sf::RenderWindow window(
@@ -62,6 +62,10 @@ int main() {
                             board = Board(9);
                             screen = Screen::Playing;
                         }
+                        
+                        else if (gameModeButton.isBackButtonClicked(pos)) {
+                            screen = Screen::Home;
+                        }
                     }
                 }
             }
@@ -79,33 +83,13 @@ int main() {
         }
         window.clear(sf::Color(100, 150, 100));
         if (screen == Screen::Home) {
-            drawText(
-                window, font, "GO GAME",
-                60, {640.f, 180.f}
-            );
-
-            drawButton(
-                window,
-                font,
-                homeButton.getModeButton(),
-                "GAME MODE"
-            );
+            drawHome(window, font, homeButton);
         }
         else if (screen == Screen::ModeSelect) {
-            drawText(
-                window, font, "SELECT GAME MODE",
-                50, {640.f, 180.f}
-            );
-
-            drawButton(
-                window,
-                font,
-                gameModeButton.getTwoPlayersModeButton(),
-                "2 PLAYERS"
-            );
+            drawModeSelect(window, font, gameModeButton);
         }
         else if (screen == Screen::Playing) {
-            ui.draw(window);
+            drawPlaying(window, ui);
         }
         window.display();
     }

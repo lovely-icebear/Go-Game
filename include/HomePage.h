@@ -21,3 +21,9 @@ public:
         return modeButton;
     }
 };
+
+void drawHome(
+    sf::RenderWindow& window,
+    const sf::Font& font,
+    const HomePageButton& homeButton
+);
