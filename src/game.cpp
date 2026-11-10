@@ -1,14 +1,14 @@
 #include "game.h"
  
-Game::Game(int boardSize) : boardSize(boardSize), board(boardSize) {}
- 
-bool Game::play(int r, int c) {
-    Board current = board;                       
-    if (!board.makeMove(r, c)) return false;   
- 
-    undoStack.push(current);                     
+Game::Game(int boardSize) : boardSize(boardSize) {}
+
+MoveResult Game::play(int r, int c) {
+    MoveResult result = board.checkMove(r, c);             
+    if (result != MoveResult::Success) return result;   
+    undoStack.push(board);        
+    board.makeMove(r, c);             
     while (!redoStack.empty()) redoStack.pop(); // new history from this move
-    return true;
+    return MoveResult::Success;
 }
  
 bool Game::undo() {

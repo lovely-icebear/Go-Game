@@ -4,7 +4,13 @@
 enum class Player { A = 0, B = 1 };
 enum class Piece { Empty = 0, Black = 1, White = 2 };
 enum class Turn { peopleA = 1, peopleB = 2 };
-
+enum MoveResult {
+    Occupied = 0,
+    Suicide = 1,
+    KO = 2,
+    OutOfBounds = 3,
+    Success = 4
+};
 struct Point { int r, c; };
 
 class Board {
@@ -13,15 +19,20 @@ public:
 
     int  getSize() const;
     Piece at(int r, int c) const;
-    bool makeMove(int r, int c);
-    int getScore(Player player) const;
+    MoveResult checkMove(int r, int c);
+    void makeMove(int r, int c);
+    double getScore(Player player) const;
     Turn getTurn() const;
+    void resign();
+    void pass();
+    int isGameOver() const;
 private:
-    int size, scoreA, scoreB, KO_row, KO_col;
+    int size, KO_row, KO_col, passCount;
+    bool gameOver;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
     std::vector<std::pair<int,int>> getGroup(int r, int c) const;
     int countLiberties(const std::vector<std::pair<int,int>> &group) const;
     bool inBounds(int x, int y) const;
-    bool isValidMove(int r, int c) const;
+    bool isOccupied(int r, int c) const;
 };
