@@ -17,8 +17,8 @@ bool Board::inBounds(int r, int c) const {
     return (0 <= r && r < Board::getSize()) && (0 <= c && c < Board::getSize());
 }
 
-bool Board::isValidMove(int r, int c) const { // can put this piece?
-    if (grid[r][c] == Piece::Empty || !inBounds(r, c)) return true;
+bool Board::isOccupied(int r, int c) const { 
+    if (grid[r][c] != Piece::Empty) return true;
     return false;
 }
 
@@ -60,8 +60,10 @@ int Board::countLiberties(const std::vector<std::pair<int,int>>& group) const { 
     return liberties;
 }
 
-bool Board::makeMove(int r, int c) {
-    if (!isValidMove(r, c) || (r == KO_row && c == KO_col)) return false;
+MoveResult Board::makeMove(int r, int c) {
+    if (!inBounds(r, c)) return MoveResult::OutOfBounds;
+    if (isOccupied(r, c)) return MoveResult::Occupied;
+    if (r == KO_row && c == KO_col) return MoveResult::KO;
 
     Piece me    = (turn == Turn::peopleA) ? Piece::Black : Piece::White;
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
@@ -88,7 +90,7 @@ bool Board::makeMove(int r, int c) {
     // ignore suicide
     if (capturedCount == 0 && countLiberties(getGroup(r, c)) == 0) {
         grid = backup;
-        return false;
+        return MoveResult::Suicide;
     }
     KO_row = KO_col = -1;
     if (capturedCount == 1 && countLiberties(getGroup(r, c)) == 1 && getGroup(r, c).size() == 1) 
@@ -96,7 +98,7 @@ bool Board::makeMove(int r, int c) {
     if (turn == Turn::peopleA) scoreA += capturedCount;
     else scoreB += capturedCount;
     turn = (turn == Turn::peopleA) ? Turn::peopleB : Turn::peopleA;
-    return true;
+    return MoveResult::Success;
 }
 
 int Board::getScore(Player player) const {

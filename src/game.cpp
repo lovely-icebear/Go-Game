@@ -2,13 +2,14 @@
  
 Game::Game(int boardSize) : boardSize(boardSize), board(boardSize) {}
  
-bool Game::play(int r, int c) {
-    Board current = board;                       
-    if (!board.makeMove(r, c)) return false;   
+MoveResult Game::play(int r, int c) {
+    Board current = board;          
+    MoveResult result = board.makeMove(r, c);             
+    if (result != MoveResult::Success) return result;   
  
     undoStack.push(current);                     
     while (!redoStack.empty()) redoStack.pop(); // new history from this move
-    return true;
+    return MoveResult::Success;
 }
  
 bool Game::undo() {
