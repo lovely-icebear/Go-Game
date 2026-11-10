@@ -10,7 +10,6 @@ public:
     bool undo();               // return true if can roll back one move
     bool redo();               // return true if can go up one move
     void reset();              // new board
- 
     const Board& getBoard() const;
  
 private:

@@ -19,7 +19,8 @@ public:
 
     int  getSize() const;
     Piece at(int r, int c) const;
-    MoveResult makeMove(int r, int c);
+    MoveResult checkMove(int r, int c);
+    void makeMove(int r, int c);
     int getScore(Player player) const;
     Turn getTurn() const;
 private:

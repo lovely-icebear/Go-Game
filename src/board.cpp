@@ -60,11 +60,7 @@ int Board::countLiberties(const std::vector<std::pair<int,int>>& group) const { 
     return liberties;
 }
 
-MoveResult Board::makeMove(int r, int c) {
-    if (!inBounds(r, c)) return MoveResult::OutOfBounds;
-    if (isOccupied(r, c)) return MoveResult::Occupied;
-    if (r == KO_row && c == KO_col) return MoveResult::KO;
-
+void Board::makeMove(int r, int c) {
     Piece me    = (turn == Turn::peopleA) ? Piece::Black : Piece::White;
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
 
@@ -87,19 +83,24 @@ MoveResult Board::makeMove(int r, int c) {
         }
     }
 
-    // ignore suicide
-    if (capturedCount == 0 && countLiberties(getGroup(r, c)) == 0) {
-        grid = backup;
-        return MoveResult::Suicide;
-    }
     KO_row = KO_col = -1;
     if (capturedCount == 1 && countLiberties(getGroup(r, c)) == 1 && getGroup(r, c).size() == 1) 
         KO_row = last_cap_row, KO_col = last_cap_col;
     if (turn == Turn::peopleA) scoreA += capturedCount;
     else scoreB += capturedCount;
     turn = (turn == Turn::peopleA) ? Turn::peopleB : Turn::peopleA;
+}
+
+MoveResult Board::checkMove(int r, int c) {
+    if (!inBounds(r, c)) return MoveResult::OutOfBounds;
+    if (isOccupied(r, c)) return MoveResult::Occupied;
+    if (r == KO_row && c == KO_col) return MoveResult::KO;
+    Board test = *this;
+    test.makeMove(r, c);
+    if (test.countLiberties(test.getGroup(r, c)) == 0) return MoveResult::Suicide;
     return MoveResult::Success;
 }
+
 
 int Board::getScore(Player player) const {
     return (player == Player::A ? scoreA : scoreB);
