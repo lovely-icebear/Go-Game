@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Go-Game",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/go",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "preLaunchTask": "Build Go-Game"
+        }
+    ]
+}

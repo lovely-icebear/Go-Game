@@ -1,0 +1,21 @@
+#pragma once
+#include "board.h"
+#include <stack>
+
+class Game {
+public:
+    explicit Game(int boardSize = 9);
+ 
+    MoveResult play(int r, int c);   
+    bool undo();               // return true if can roll back one move
+    bool redo();               // return true if can go up one move
+    void reset();              // new board
+ 
+    const Board& getBoard() const;
+ 
+private:
+    int boardSize;
+    Board board;
+    std::stack<Board> undoStack;   
+    std::stack<Board> redoStack;  
+};
