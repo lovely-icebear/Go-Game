@@ -1,9 +1,10 @@
 #include "board.h"
 
-Board::Board(int s) : size(s), scoreA(0), scoreB(0), KO_row(-1), KO_col(-1), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
+Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::peopleA), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};
+const double KOMI = 6.5;
 
 int Board::getSize() const {
     return size;
@@ -70,7 +71,7 @@ void Board::makeMove(int r, int c) {
     int last_cap_row = -1, last_cap_col = -1;
     // find groups near by that being captured
     int capturedCount = 0;
-    for (int d = 0; d < 4; d++) {
+    for (int d = 0; d < MAX_DIRECTION; d++) {
         int nr = r + dx[d], nc = c + dy[d];
         if (inBounds(nr, nc) && grid[nr][nc] == enemy) {
             auto group = getGroup(nr, nc);
@@ -86,8 +87,6 @@ void Board::makeMove(int r, int c) {
     KO_row = KO_col = -1;
     if (capturedCount == 1 && countLiberties(getGroup(r, c)) == 1 && getGroup(r, c).size() == 1) 
         KO_row = last_cap_row, KO_col = last_cap_col;
-    if (turn == Turn::peopleA) scoreA += capturedCount;
-    else scoreB += capturedCount;
     turn = (turn == Turn::peopleA) ? Turn::peopleB : Turn::peopleA;
 }
 
@@ -102,8 +101,29 @@ MoveResult Board::checkMove(int r, int c) {
 }
 
 
-int Board::getScore(Player player) const {
-    return (player == Player::A ? scoreA : scoreB);
+double Board::getScore(Player player) const {
+    Piece playerPiece = (player == Player::A ? Piece::Black : Piece::White);
+    int countPiece = 0;
+    for(int i = 0; i < size; i++) for(int j = 0; j < size; j++)
+        if (at(i, j) == playerPiece) countPiece += 1;
+    int countTerritory = 0;
+    std::vector<std::vector<bool>> visited(size, std::vector<bool>(size, false));
+    for(int i = 0; i < size; i++) for(int j = 0; j < size; j++) if (at(i, j) == Piece::Empty && !visited[i][j]) {
+        auto group = getGroup(i, j);
+        bool adjacentWhite = false, adjacentBlack = false;
+        for(auto [u, v] : group) {
+            for(int d = 0; d < MAX_DIRECTION; d++) {
+                int r = u + dx[d];
+                int c = v + dy[d];
+                if (!inBounds(r, c)) continue;
+                if (at(r, c) == Piece::White) adjacentWhite = true;
+                if (at(r, c) == Piece::Black) adjacentBlack = true;
+            }
+        }
+        if (adjacentWhite && !adjacentBlack && playerPiece == Piece::White) countTerritory += group.size(); 
+        if (adjacentBlack && !adjacentWhite && playerPiece == Piece::Black) countTerritory += group.size(); 
+    }
+    return countPiece + countTerritory + (playerPiece == Piece::White ? KOMI : 0);
 }
 
 Turn Board::getTurn() const {
