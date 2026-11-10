@@ -23,6 +23,16 @@ bool Board::isOccupied(int r, int c) const {
     return false;
 }
 
+void Board::pass() {
+    turn = (turn == Turn::peopleA) ? Turn::peopleB : Turn::peopleA;
+    passCount++;
+    if (passCount == 2) gameOver = true;
+}
+
+void Board::resign() {
+    gameOver = true;
+}
+
 std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const { // find a group (component)
     std::vector<std::pair<int,int>> group;
     if (!inBounds(r, c) || grid[r][c] == Piece::Empty) return group;
@@ -128,4 +138,9 @@ double Board::getScore(Player player) const {
 
 Turn Board::getTurn() const {
     return turn; 
+}
+
+int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
+    if (!gameOver) return -1;
+    return getScore(Player::A) > getScore(Player::B) ? 0 : 1;
 }

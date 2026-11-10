@@ -23,8 +23,12 @@ public:
     void makeMove(int r, int c);
     double getScore(Player player) const;
     Turn getTurn() const;
+    void resign();
+    void pass();
+    int isGameOver() const;
 private:
-    int size, KO_row, KO_col;
+    int size, KO_row, KO_col, passCount;
+    bool gameOver;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
     std::vector<std::pair<int,int>> getGroup(int r, int c) const;

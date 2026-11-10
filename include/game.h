@@ -11,7 +11,7 @@ public:
     bool redo();               // return true if can go up one move
     void reset();              // new board
     const Board& getBoard() const;
- 
+
 private:
     int boardSize;
     Board board;

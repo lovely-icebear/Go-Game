@@ -1,7 +1,7 @@
 #include "game.h"
  
-Game::Game(int boardSize) : boardSize(boardSize), board(boardSize) {}
- 
+Game::Game(int boardSize) : boardSize(boardSize) {}
+
 MoveResult Game::play(int r, int c) {
     MoveResult result = board.checkMove(r, c);             
     if (result != MoveResult::Success) return result;   
