@@ -1,4 +1,3 @@
-#pragma once
 #include "GamePage.h"
 #include "boardUI.h"
 #include "screenState.h"
@@ -28,4 +27,11 @@ void drawPlaying(
         gamePageButton.getRedoButton(),
         "Redo"
     );
+
+    // drawText(
+    //     window, font,
+    //     gamePageButton.getCurrentPlayerName(),
+    //     24,
+    //     gamePageButton.getCurrentPlayerNamePosition()
+    // )
 }

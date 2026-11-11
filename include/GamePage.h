@@ -45,6 +45,7 @@ public:
     const sf::FloatRect& getRedoButton() const {
         return redoButton;
     }
+
 };
 
 void drawPlaying(

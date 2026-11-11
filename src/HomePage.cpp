@@ -1,6 +1,4 @@
-#pragma once
 #include "HomePage.h"
-#include "screenState.h"
 
 void drawHome(
     sf::RenderWindow& window,
