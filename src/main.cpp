@@ -93,6 +93,10 @@ int main() {
                         else if (gamePageButton.isRedoButtonClick(pos)) {
                             game.redo();
                         }
+
+                        else if (gamePageButton.isResetButtonClick(pos)) {
+                            game.reset();
+                        }
                     }
                 }
             }

@@ -3,7 +3,7 @@
 
 enum class Player { A = 0, B = 1 };
 enum class Piece { Empty = 0, Black = 1, White = 2 };
-enum class Turn { peopleA = 1, peopleB = 2 };
+enum class Turn { Black = 1, White = 2 };
 enum MoveResult {
     Occupied = 0,
     Suicide = 1,

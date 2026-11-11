@@ -1,8 +1,4 @@
-#pragma once 
-
-#include <SFML/Graphics.hpp>
 #include "ModeSelectPage.h"
-#include "screenState.h"
 
 void drawModeSelect(
     sf::RenderWindow& window,
