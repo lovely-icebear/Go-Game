@@ -1,6 +1,4 @@
 #include "GamePage.h"
-#include "boardUI.h"
-#include "screenState.h"
 
 void drawPlaying(
     sf::RenderWindow& window,
@@ -28,10 +26,10 @@ void drawPlaying(
         "Redo"
     );
 
-    // drawText(
-    //     window, font,
-    //     gamePageButton.getCurrentPlayerName(),
-    //     24,
-    //     gamePageButton.getCurrentPlayerNamePosition()
-    // )
+    drawText(
+        window, font,
+        gamePageButton.getCurrentPlayerName(ui),
+        24,
+        gamePageButton.getCurrentPlayerNamePosition()
+    );
 }

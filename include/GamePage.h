@@ -1,6 +1,8 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "boardUI.h"
+#include "screenState.h"
+#include <string.h>
 
 class GamePageButton {
 
@@ -15,6 +17,10 @@ private:
 
     sf::FloatRect redoButton{
         {680.f, 400.f}, {220.f, 60.f}
+    };
+
+    sf::Vector2f currentPlayerNamePos {
+        790.f, 250.f
     };
 
 public:
@@ -46,6 +52,18 @@ public:
         return redoButton;
     }
 
+    //Current Player
+    std::string getCurrentPlayerName(const BoardUI& ui) {
+        const std::string s = "Turn: ";
+        if (ui.game.getBoard().getTurn() == Turn::Black) {
+            return s + "Black";
+        }
+        else return s + "White";
+    }
+
+    sf::Vector2f getCurrentPlayerNamePosition() {
+        return currentPlayerNamePos;
+    }
 };
 
 void drawPlaying(
