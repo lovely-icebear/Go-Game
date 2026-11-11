@@ -87,9 +87,9 @@ void BoardUI::draw(sf::RenderWindow& window) const {
     drawScore(window);
 }
 
-bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
+MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
     int n = game.getBoard().getSize();
-    if (n < 2) return false;
+    if (n < 2) return MoveResult::OutOfBounds;
 
     // Convert mouse position to world coordinates
     sf::Vector2f mouse = window.mapPixelToCoords(pixel);
@@ -103,7 +103,7 @@ bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
 
     // Check board boundaries
     if (r < 0 || r >= n || c < 0 || c >= n)
-        return false;
+        return MoveResult::OutOfBounds;
 
     // Calculate intersection center
     float centerX = X + PADDING + c * step;
@@ -114,7 +114,7 @@ bool BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
 
     // Check whether click is inside the circle
     if (dx * dx + dy * dy > radius * radius)
-        return false;
+        return MoveResult::OutOfBounds;
 
     // Execute move
     return game.play(r, c);

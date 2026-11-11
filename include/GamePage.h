@@ -20,7 +20,11 @@ private:
     };
 
     sf::Vector2f currentPlayerNamePos {
-        790.f, 250.f
+        790.f, 240.f
+    };
+
+    sf::Vector2f lastMoveStateNamePos {
+        790.f, 275.f
     };
 
 public:
@@ -63,6 +67,27 @@ public:
 
     sf::Vector2f getCurrentPlayerNamePosition() {
         return currentPlayerNamePos;
+    }
+
+    //Last Move State
+    std::string getLastMoveStateName(const BoardUI& ui) {
+        switch (ui.game.lastMoveState) {
+            case MoveResult::Occupied:
+                return "Occupied";
+            case MoveResult::KO:
+                return "KO";
+            case MoveResult::OutOfBounds:
+                return "Out of Bound";
+            case MoveResult::Success:
+                return "Success";
+            case MoveResult::Suicide:
+                return "Suicide";
+        }
+        return "";
+    }
+
+    sf::Vector2f getLastMoveStateNamePosition() {
+        return lastMoveStateNamePos;
     }
 };
 

@@ -11,8 +11,11 @@ public:
     bool redo();               // return true if can go up one move
     void reset();              // new board
     const Board& getBoard() const;
+    MoveResult lastMoveState = MoveResult::Success;
+    int noticeRemainTime = 0;
 
 private:
+    static constexpr int noticeTime = 3;
     int boardSize;
     Board board;
     std::stack<Board> undoStack;   
