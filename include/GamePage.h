@@ -8,7 +8,7 @@ class GamePageButton {
 
 private:
     sf::FloatRect backButton{
-        {680.f, 500.f}, {220.f, 60.f}
+        {680.f, 525.f}, {220.f, 60.f}
     };
     
     sf::FloatRect undoButton{
@@ -16,7 +16,11 @@ private:
     };
 
     sf::FloatRect redoButton{
-        {680.f, 400.f}, {220.f, 60.f}
+        {680.f, 375.f}, {220.f, 60.f}
+    };
+
+    sf::FloatRect resetButton{
+        {680.f, 450.f}, {220.f, 60.f}
     };
 
     sf::Vector2f currentPlayerNamePos {
@@ -54,6 +58,16 @@ public:
 
     const sf::FloatRect& getRedoButton() const {
         return redoButton;
+    }
+
+    // Reset 
+
+    bool isResetButtonClick(sf::Vector2f pos) const {
+        return resetButton.contains(pos);
+    }
+
+    const sf::FloatRect& getResetButton() const {
+        return resetButton;
     }
 
     //Current Player

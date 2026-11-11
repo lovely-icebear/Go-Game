@@ -27,6 +27,12 @@ void drawPlaying(
         "Redo"
     );
 
+    drawButton(
+        window, font,
+        gamePageButton.getResetButton(),
+        "Reset"
+    );
+
     drawText(
         window, font,
         gamePageButton.getCurrentPlayerName(ui),
