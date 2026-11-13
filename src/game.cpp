@@ -8,7 +8,20 @@ MoveResult Game::play(int r, int c) {
     undoStack.push(board);        
     board.makeMove(r, c);             
     while (!redoStack.empty()) redoStack.pop(); // new history from this move
+<<<<<<< Updated upstream
     return MoveResult::Success;
+=======
+    return Game::lastMoveState = MoveResult::Success;
+}
+
+MoveResult Game::easyAI() {
+    Cell move = ai.chooseEasyMove(board);        
+    if (move.row == -1) {                       
+        board.pass();
+        return lastMoveState = MoveResult::Success;
+    }
+    return play(move.row, move.col);            
+>>>>>>> Stashed changes
 }
  
 bool Game::undo() {

@@ -19,13 +19,14 @@ public:
 
     int  getSize() const;
     Piece at(int r, int c) const;
-    MoveResult checkMove(int r, int c);
+    MoveResult checkMove(int r, int c) const;
     void makeMove(int r, int c);
     double getScore(Player player) const;
     Turn getTurn() const;
     void resign();
     void pass();
     int isGameOver() const;
+    int getPass() const;
 private:
     int size, KO_row, KO_col, passCount;
     bool gameOver;
