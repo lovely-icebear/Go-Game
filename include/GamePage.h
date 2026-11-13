@@ -7,6 +7,10 @@
 class GamePageButton {
 
 private:
+    sf::FloatRect passButton{
+        {680.f, 225.f}, {220.f, 60.f}
+    };
+
     sf::FloatRect backButton{
         {680.f, 525.f}, {220.f, 60.f}
     };
@@ -24,14 +28,23 @@ private:
     };
 
     sf::Vector2f currentPlayerNamePos {
-        790.f, 240.f
+        790.f, 165.f
     };
 
     sf::Vector2f lastMoveStateNamePos {
-        790.f, 275.f
+        790.f, 200.f
     };
 
 public:
+    // Pass
+    bool isPassButtonClick(sf::Vector2f pos) const {
+        return passButton.contains(pos);
+    }
+
+    const sf::FloatRect& getPassButton() const {
+        return passButton;
+    }
+
     // BackButton
     bool isBackButtonClick(sf::Vector2f pos) const {
         return backButton.contains(pos);

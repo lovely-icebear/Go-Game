@@ -86,6 +86,10 @@ int main() {
                             screen = Screen::ModeSelect;
                         }
                         
+                        else if (gamePageButton.isPassButtonClick(pos)) {
+                            game.pass();
+                        }
+
                         else if (gamePageButton.isUndoButtonClick(pos)) {
                             game.undo();
                         }

@@ -6,6 +6,10 @@
 class Game {
 public:
     explicit Game(int boardSize = 9);
+
+    void pass() {
+        board.pass();
+    }
  
     MoveResult play(int r, int c);   
     MoveResult easyAI();
