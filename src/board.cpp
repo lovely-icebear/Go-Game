@@ -1,6 +1,7 @@
 #include "board.h"
 
-Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black), grid(s, std::vector<Piece>(s, Piece::Empty)), winner(-1) {}
+Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black),
+      grid(s, std::vector<Piece>(s, Piece::Empty)), winner(-1), passCount(0), gameOver(false) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};
@@ -23,9 +24,9 @@ bool Board::isOccupied(int r, int c) const {
     return false;
 }
 
-std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const { // find a group (component)
+std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const {
     std::vector<std::pair<int,int>> group;
-    if (!inBounds(r, c) || grid[r][c] == Piece::Empty) return group;
+    if (!inBounds(r, c)) return group;
 
     Piece color = grid[r][c];
     std::vector<std::vector<bool>> visited(size, std::vector<bool>(size, false));
@@ -33,7 +34,7 @@ std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const { // find a 
     group.push_back({r, c});
     visited[r][c] = true;
 
-    for (int i = 0; i < group.size(); i++) {      
+    for (int i = 0; i < (int)group.size(); i++) {      
         int r = group[i].first, c = group[i].second;
         for (int d = 0; d < MAX_DIRECTION; d++) {
             int nr = r + dx[d], nc = c + dy[d];
@@ -66,8 +67,7 @@ void Board::makeMove(int r, int c) {
     Piece me    = (turn == Turn::Black) ? Piece::Black : Piece::White;
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
 
-    auto backup = grid; // for roll-back    
-    grid[r][c] = me;
+    grid[r][c] = me;   
 
     int last_cap_row = -1, last_cap_col = -1;
     // find groups near by that being captured
@@ -111,6 +111,7 @@ double Board::getScore(Player player) const {
     std::vector<std::vector<bool>> visited(size, std::vector<bool>(size, false));
     for(int i = 0; i < size; i++) for(int j = 0; j < size; j++) if (at(i, j) == Piece::Empty && !visited[i][j]) {
         auto group = getGroup(i, j);
+        for (auto [u, v] : group) visited[u][v] = true;   
         bool adjacentWhite = false, adjacentBlack = false;
         for(auto [u, v] : group) {
             for(int d = 0; d < MAX_DIRECTION; d++) {
@@ -132,9 +133,10 @@ Turn Board::getTurn() const {
 }
 
 void Board::pass() {
+    KO_row = KO_col = -1;                
     turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
     passCount++;
-    if (passCount == 2) gameOver = true;
+    if (passCount >= 2) gameOver = true;  
 }
 
 void Board::resign() {
@@ -144,7 +146,7 @@ void Board::resign() {
 
 int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
     if (!gameOver) return -1;
-    if (winner != -1) return winner;
+    if (winner != -1) return winner;      
     return getScore(Player::A) > getScore(Player::B) ? 0 : 1;
 }
 
