@@ -21,3 +21,5 @@ private:
     std::stack<Board> undoStack;   
     std::stack<Board> redoStack;  
 };
+
+
