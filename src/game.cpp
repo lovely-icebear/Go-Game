@@ -15,11 +15,11 @@ MoveResult Game::play(int r, int c) {
 
 MoveResult Game::easyAI() {
     Cell move = ai.chooseEasyMove(board);        
-    if (move.row == -1) {                       
-        pass();
+    if (move.row == -1) {      
+        board.pass();
         return lastMoveState = MoveResult::Success;
     }
-    return play(move.row, move.col);            
+    return play(move.row, move.col);      
 }
  
 bool Game::undo() {

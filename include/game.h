@@ -1,5 +1,6 @@
 #pragma once
 #include "board.h"
+#include "AI.h"
 #include <stack>
 
 class Game {
@@ -7,6 +8,7 @@ public:
     explicit Game(int boardSize = 9);
  
     MoveResult play(int r, int c);   
+    MoveResult easyAI();
     bool undo();               // return true if can roll back one move
     bool redo();               // return true if can go up one move
     void reset();              // new board
@@ -18,6 +20,7 @@ private:
     static constexpr int noticeTime = 3;
     int boardSize;
     Board board;
+    AI ai;
     std::stack<Board> undoStack;   
     std::stack<Board> redoStack;  
 };

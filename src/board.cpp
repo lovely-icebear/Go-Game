@@ -91,7 +91,7 @@ void Board::makeMove(int r, int c) {
     turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
 }
 
-MoveResult Board::checkMove(int r, int c) {
+MoveResult Board::checkMove(int r, int c) const {
     if (!inBounds(r, c)) return MoveResult::OutOfBounds;
     if (isOccupied(r, c)) return MoveResult::Occupied;
     if (r == KO_row && c == KO_col) return MoveResult::KO;

@@ -11,7 +11,7 @@ bool AI::isOwnEye(const Board& board, int r, int c) const {
 
     for (int d = 0; d < 4; d++) {
         int nr = r + dr[d], nc = c + dc[d];
-        if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;  
+        if (nr < 0 || nr >= board.getSize() || nc < 0 || nc >= board.getSize()) continue;  
         if (board.at(nr, nc) != me) return false;
     }
     return true;
@@ -29,8 +29,8 @@ Cell AI::chooseEasyMove(const Board& board) { // return {-1, -1} means pass
     if (stones * 4 > size * size * 3) return {-1, -1};
 
     std::vector<Cell> moves;
-    for (int r = 0; r < n; r++)
-        for (int c = 0; c < n; c++)
+    for (int r = 0; r < size; r++)
+        for (int c = 0; c < size; c++)
             if (board.checkMove(r, c) == MoveResult::Success && !isOwnEye(board, r, c))
                 moves.push_back({r, c});
 
