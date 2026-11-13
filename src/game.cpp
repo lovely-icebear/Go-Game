@@ -1,4 +1,5 @@
 #include "game.h"
+#include "AI.h"
  
 Game::Game(int boardSize) : boardSize(boardSize) {}
 
@@ -9,6 +10,15 @@ MoveResult Game::play(int r, int c) {
     undoStack.push(board);        
     board.makeMove(r, c);             
     while (!redoStack.empty()) redoStack.pop(); // new history from this move
+    return Game::lastMoveState = MoveResult::Success;
+}
+
+MoveResult easyAI() {
+    Cell move =  chooseEasyMove();
+    if (move.row == -1) pass();
+    undoStack.push(board);
+    board.makeMove(move.row, move.col);
+    while (!redoStack.empty()) redoStack.pop(); 
     return Game::lastMoveState = MoveResult::Success;
 }
  
