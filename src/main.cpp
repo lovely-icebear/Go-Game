@@ -98,6 +98,10 @@ int main() {
                             game.redo();
                         }
 
+                        else if (gamePageButton.isResignButtonClick(pos)) {
+                            game.resign();
+                        }
+
                         else if (gamePageButton.isResetButtonClick(pos)) {
                             game.reset();
                         }

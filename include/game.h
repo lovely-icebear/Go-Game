@@ -11,6 +11,10 @@ public:
         board.pass();
     }
  
+    void resign() {
+        board.resign();
+    }
+
     MoveResult play(int r, int c);   
     MoveResult easyAI();
     bool undo();               // return true if can roll back one move

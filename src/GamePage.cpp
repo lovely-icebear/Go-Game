@@ -24,19 +24,25 @@ void drawPlaying(
     drawButton(
         window, font,
         gamePageButton.getUndoButton(),
-        "Undo"
+        "UNDO"
     );
 
     drawButton(
         window, font,
         gamePageButton.getRedoButton(),
-        "Redo"
+        "REDO"
+    );
+
+    drawButton(
+        window, font,
+        gamePageButton.getResignButton(),
+        "RESIGN"
     );
 
     drawButton(
         window, font,
         gamePageButton.getResetButton(),
-        "Reset"
+        "RESET"
     );
 
     drawText(
