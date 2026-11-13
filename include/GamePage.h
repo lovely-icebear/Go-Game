@@ -137,3 +137,9 @@ void drawPlaying(
     const sf::Font& font,
     GamePageButton& gamePageButton
 );
+
+void drawGameResultPanel(
+    sf::RenderWindow& window,
+    const sf::Font& font,
+    const Board& board
+);

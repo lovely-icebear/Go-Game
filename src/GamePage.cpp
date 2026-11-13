@@ -61,4 +61,38 @@ void drawPlaying(
         );
         ui.game.noticeRemainTime--;
     }
+    drawGameResultPanel(window, font, ui.game.getBoard());
+}
+
+void drawGameResultPanel(
+    sf::RenderWindow& window,
+    const sf::Font& font,
+    const Board& board
+) {
+    const int result = board.isGameOver();
+    if (result != 0 && result != 1) return;
+
+    const sf::Vector2f center = window.getView().getCenter();
+    const sf::Vector2f viewSize = window.getView().getSize();
+
+    sf::RectangleShape overlay(viewSize);
+    overlay.setPosition(center - viewSize / 2.f);
+    overlay.setFillColor(sf::Color(0, 0, 0, 160));
+    window.draw(overlay);
+
+    sf::RectangleShape panel({420.f, 220.f});
+    panel.setPosition(center - sf::Vector2f{210.f, 110.f});
+    panel.setFillColor(sf::Color(40, 50, 40));
+    panel.setOutlineColor(sf::Color(220, 190, 120));
+    panel.setOutlineThickness(2.f);
+    window.draw(panel);
+
+    drawText(window, font, "GAME OVER",
+             30, center + sf::Vector2f{0.f, -65.f});
+    drawText(window, font,
+             result == 0 ? "Winner: Black" : "Winner: White",
+             24, center + sf::Vector2f{0.f, -10.f});
+    drawText(window, font,
+             result == 0 ? "Loser: White" : "Loser: Black",
+             24, center + sf::Vector2f{0.f, 40.f});
 }

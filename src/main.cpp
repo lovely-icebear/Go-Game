@@ -73,6 +73,11 @@ int main() {
                 }
             }
             else if (screen == Screen::Playing) {
+                const int result = game.getBoard().isGameOver();
+                if (result == 0 || result == 1) {
+                    continue;
+                }
+
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
                         bool success = ui.handleClick(
