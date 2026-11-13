@@ -13,13 +13,13 @@ MoveResult Game::play(int r, int c) {
     return Game::lastMoveState = MoveResult::Success;
 }
 
-MoveResult easyAI() {
-    Cell move =  chooseEasyMove();
-    if (move.row == -1) pass();
-    undoStack.push(board);
-    board.makeMove(move.row, move.col);
-    while (!redoStack.empty()) redoStack.pop(); 
-    return Game::lastMoveState = MoveResult::Success;
+MoveResult Game::easyAI() {
+    Cell move = ai.chooseEasyMove(board);        
+    if (move.row == -1) {                       
+        pass();
+        return lastMoveState = MoveResult::Success;
+    }
+    return play(move.row, move.col);            
 }
  
 bool Game::undo() {
