@@ -36,5 +36,4 @@ private:
     int countLiberties(const std::vector<std::pair<int,int>> &group) const;
     bool inBounds(int x, int y) const;
     bool isOccupied(int r, int c) const;
-    int getPass() const;
 };
