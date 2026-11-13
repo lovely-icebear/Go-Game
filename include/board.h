@@ -27,7 +27,7 @@ public:
     void pass();
     int isGameOver() const;
 private:
-    int size, KO_row, KO_col, passCount;
+    int size, KO_row, KO_col, passCount, winner;
     bool gameOver;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
@@ -35,4 +35,5 @@ private:
     int countLiberties(const std::vector<std::pair<int,int>> &group) const;
     bool inBounds(int x, int y) const;
     bool isOccupied(int r, int c) const;
+    int getPass() const;
 };

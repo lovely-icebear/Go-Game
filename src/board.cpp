@@ -1,6 +1,6 @@
 #include "board.h"
 
-Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black), grid(s, std::vector<Piece>(s, Piece::Empty)) {}
+Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black), grid(s, std::vector<Piece>(s, Piece::Empty)), winner(-1) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};
@@ -21,16 +21,6 @@ bool Board::inBounds(int r, int c) const {
 bool Board::isOccupied(int r, int c) const { 
     if (grid[r][c] != Piece::Empty) return true;
     return false;
-}
-
-void Board::pass() {
-    turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
-    passCount++;
-    if (passCount == 2) gameOver = true;
-}
-
-void Board::resign() {
-    gameOver = true;
 }
 
 std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const { // find a group (component)
@@ -72,6 +62,7 @@ int Board::countLiberties(const std::vector<std::pair<int,int>>& group) const { 
 }
 
 void Board::makeMove(int r, int c) {
+    passCount = 0;
     Piece me    = (turn == Turn::Black) ? Piece::Black : Piece::White;
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
 
@@ -140,7 +131,23 @@ Turn Board::getTurn() const {
     return turn; 
 }
 
+void Board::pass() {
+    turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
+    passCount++;
+    if (passCount == 2) gameOver = true;
+}
+
+void Board::resign() {
+    winner = (turn == Turn::Black ? 1 : 0);
+    gameOver = true;
+}
+
 int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
     if (!gameOver) return -1;
+    if (winner == -1) return winner;
     return getScore(Player::A) > getScore(Player::B) ? 0 : 1;
+}
+
+int Board::getPass() const {
+    return passCount;
 }
