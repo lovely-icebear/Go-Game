@@ -16,8 +16,8 @@ public:
     explicit BoardUI(Game& g);
     
     void draw(sf::RenderWindow& window) const;
-    bool handleClick(const sf::RenderWindow& window, sf::Vector2i pixel);
-    void drawScore(sf::RenderWindow& window) const; 
+    MoveResult handleClick(const sf::RenderWindow& window, sf::Vector2i pixel);
+    // void drawScore(sf::RenderWindow& window) const; 
 
 private:
     // Fixed board dimensions

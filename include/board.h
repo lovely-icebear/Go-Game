@@ -3,7 +3,7 @@
 
 enum class Player { A = 0, B = 1 };
 enum class Piece { Empty = 0, Black = 1, White = 2 };
-enum class Turn { peopleA = 1, peopleB = 2 };
+enum class Turn { Black = 1, White = 2 };
 enum MoveResult {
     Occupied = 0,
     Suicide = 1,
@@ -28,7 +28,7 @@ public:
     int isGameOver() const;
     int getPass() const;
 private:
-    int size, KO_row, KO_col, passCount;
+    int size, KO_row, KO_col, passCount, winner;
     bool gameOver;
     Turn turn;
     std::vector<std::vector<Piece>> grid;
@@ -36,4 +36,5 @@ private:
     int countLiberties(const std::vector<std::pair<int,int>> &group) const;
     bool inBounds(int x, int y) const;
     bool isOccupied(int r, int c) const;
+    int getPass() const;
 };

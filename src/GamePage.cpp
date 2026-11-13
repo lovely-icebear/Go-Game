@@ -1,7 +1,5 @@
-#pragma once
 #include "GamePage.h"
-#include "boardUI.h"
-#include "screenState.h"
+#include <iostream>
 
 void drawPlaying(
     sf::RenderWindow& window,
@@ -28,4 +26,27 @@ void drawPlaying(
         gamePageButton.getRedoButton(),
         "Redo"
     );
+
+    drawButton(
+        window, font,
+        gamePageButton.getResetButton(),
+        "Reset"
+    );
+
+    drawText(
+        window, font,
+        gamePageButton.getCurrentPlayerName(ui),
+        24,
+        gamePageButton.getCurrentPlayerNamePosition()
+    );
+
+    if (ui.game.noticeRemainTime > 0) {
+        drawText (
+            window, font,
+            gamePageButton.getLastMoveStateName(ui),
+            24,
+            gamePageButton.getLastMoveStateNamePosition()
+        );
+        ui.game.noticeRemainTime--;
+    }
 }

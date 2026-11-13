@@ -1,4 +1,6 @@
 #pragma once
+#include <SFML/Graphics.hpp>
+#include "screenState.h"
 
 enum class GameMode {
     TwoPlayer,
