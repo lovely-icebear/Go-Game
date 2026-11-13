@@ -40,9 +40,6 @@ void drawPlaying(
         gamePageButton.getCurrentPlayerNamePosition()
     );
 
-    // std::cout << ui.game.lastMoveState << ' ' << ui.game.noticeTime << '\n';
-    // ui.game.noticeTime--;
-
     if (ui.game.noticeRemainTime > 0) {
         drawText (
             window, font,

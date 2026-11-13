@@ -84,7 +84,7 @@ void BoardUI::draw(sf::RenderWindow& window) const {
         }
     }
     //Score
-    drawScore(window);
+    // drawScore(window);
 }
 
 MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
@@ -120,41 +120,41 @@ MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pix
     return game.play(r, c);
 }
 
-void BoardUI::drawScore(sf::RenderWindow& window) const {
-    float panelX = X + BOARD_SIZE + 20.f;
-    float panelY = Y;
+// void BoardUI::drawScore(sf::RenderWindow& window) const {
+//     float panelX = X + BOARD_SIZE + 20.f;
+//     float panelY = Y;
 
-    // Background
-    sf::RectangleShape panel({230.f, 150.f});
-    panel.setPosition({panelX, panelY});
-    panel.setFillColor(sf::Color(48, 56, 70));
-    window.draw(panel);
+//     // Background
+//     sf::RectangleShape panel({230.f, 150.f});
+//     panel.setPosition({panelX, panelY});
+//     panel.setFillColor(sf::Color(48, 56, 70));
+//     window.draw(panel);
 
-    // Title
-    sf::Text title(font, "SCORE", 26);
-    title.setPosition({panelX + 20.f, panelY + 10.f});
-    title.setFillColor(sf::Color::White);
-    window.draw(title);
+//     // Title
+//     sf::Text title(font, "SCORE", 26);
+//     title.setPosition({panelX + 20.f, panelY + 10.f});
+//     title.setFillColor(sf::Color::White);
+//     window.draw(title);
 
-    // Player A
-    sf::Text scoreA(
-        font,
-        "Player A: " + std::to_string(game.getBoard().getScore(Player::A)),
-        22
-    );
+//     // Player A
+//     sf::Text scoreA(
+//         font,
+//         "Player A: " + std::to_string(game.getBoard().getScore(Player::A)),
+//         22
+//     );
 
-    scoreA.setPosition({panelX + 20.f, panelY + 55.f});
-    scoreA.setFillColor(sf::Color::White);
-    window.draw(scoreA);
+//     scoreA.setPosition({panelX + 20.f, panelY + 55.f});
+//     scoreA.setFillColor(sf::Color::White);
+//     window.draw(scoreA);
 
-    // Player B
-    sf::Text scoreB(
-        font,
-        "Player B: " + std::to_string(game.getBoard().getScore(Player::B)),
-        22
-    );
+//     // Player B
+//     sf::Text scoreB(
+//         font,
+//         "Player B: " + std::to_string(game.getBoard().getScore(Player::B)),
+//         22
+//     );
 
-    scoreB.setPosition({panelX + 20.f, panelY + 100.f});
-    scoreB.setFillColor(sf::Color::White);
-    window.draw(scoreB);
-}
+//     scoreB.setPosition({panelX + 20.f, panelY + 100.f});
+//     scoreB.setFillColor(sf::Color::White);
+//     window.draw(scoreB);
+// }
