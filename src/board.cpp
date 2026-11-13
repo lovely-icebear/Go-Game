@@ -144,7 +144,7 @@ void Board::resign() {
 
 int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
     if (!gameOver) return -1;
-    if (winner == -1) return winner;
+    if (winner != -1) return winner;
     return getScore(Player::A) > getScore(Player::B) ? 0 : 1;
 }
 
