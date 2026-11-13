@@ -1,4 +1,3 @@
-#pragma once
 #include "AI.h"
 #include <vector>
 

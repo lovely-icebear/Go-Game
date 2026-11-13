@@ -73,6 +73,11 @@ int main() {
                 }
             }
             else if (screen == Screen::Playing) {
+                const int result = game.getBoard().isGameOver();
+                if (result == 0 || result == 1) {
+                    continue;
+                }
+
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
                         bool success = ui.handleClick(
@@ -86,12 +91,20 @@ int main() {
                             screen = Screen::ModeSelect;
                         }
                         
+                        else if (gamePageButton.isPassButtonClick(pos)) {
+                            game.pass();
+                        }
+
                         else if (gamePageButton.isUndoButtonClick(pos)) {
                             game.undo();
                         }
 
                         else if (gamePageButton.isRedoButtonClick(pos)) {
                             game.redo();
+                        }
+
+                        else if (gamePageButton.isResignButtonClick(pos)) {
+                            game.resign();
                         }
 
                         else if (gamePageButton.isResetButtonClick(pos)) {
