@@ -17,7 +17,7 @@ public:
     
     void draw(sf::RenderWindow& window) const;
     MoveResult handleClick(const sf::RenderWindow& window, sf::Vector2i pixel);
-    void drawScore(sf::RenderWindow& window) const; 
+    // void drawScore(sf::RenderWindow& window) const; 
 
 private:
     // Fixed board dimensions
