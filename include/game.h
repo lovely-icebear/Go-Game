@@ -14,6 +14,9 @@ public:
     void reset();              // new board
     void pass();
     void resign();
+    void record(int r, int c);
+    bool saveToFile(const std::string &path); // save
+    bool loadFromFile(const std::string &path); // load
     const Board& getBoard() const;
     MoveResult lastMoveState = MoveResult::Success;
     int noticeRemainTime = 0;
@@ -25,6 +28,8 @@ private:
     AI ai;
     std::stack<Board> undoStack;   
     std::stack<Board> redoStack;  
+    std::vector<Cell> move;
+    int currentMove;
 };
 
 
