@@ -34,6 +34,19 @@ int main() {
     GamePageButton gamePageButton;
 
     while (window.isOpen()) {
+        if (screen == Screen::Playing) {
+            if (game.getBoard().isGameOver() >= 0) continue;
+            if (game.getBoard().getTurn() == Turn::Black && game.blackPlayer.type == PlayerType::AI) {
+                if (game.blackPlayer.difficulty == AIDifficulty::Easy) {
+                    game.easyAI();
+                }
+            }
+            else if (game.getBoard().getTurn() == Turn::White && game.whitePlayer.type == PlayerType::AI) {
+                if (game.whitePlayer.difficulty == AIDifficulty::Easy) {
+                    game.easyAI();
+                }
+            }
+        }
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
@@ -61,8 +74,15 @@ int main() {
 
                         if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
                             gameMode = GameMode::TwoPlayer;
-                            // board = Board(9);
                             game = Game(9);
+                            setTwoPlayersMode(game);
+                            screen = Screen::Playing;
+                        }
+
+                        if (modeSelectButton.isEasyAIModeButtonClicked(pos)) {
+                            gameMode = GameMode::TwoPlayer;
+                            game = Game(9);
+                            setEasyAIMode(game);
                             screen = Screen::Playing;
                         }
                         

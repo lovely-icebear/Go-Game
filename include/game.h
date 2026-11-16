@@ -3,9 +3,28 @@
 #include "AI.h"
 #include <stack>
 
+enum class PlayerType {
+    Human,
+    AI
+};
+
+enum class AIDifficulty {
+    Easy,
+    Medium,
+    Hard
+};
+
+struct PlayerConfig {
+    PlayerType type = PlayerType::Human;
+    AIDifficulty difficulty = AIDifficulty::Easy;
+};
+
 class Game {
 public:
     explicit Game(int boardSize = 9);
+
+    PlayerConfig whitePlayer;
+    PlayerConfig blackPlayer;
 
     void pass() {
         board.pass();
