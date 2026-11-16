@@ -3,6 +3,16 @@
  
 Game::Game(int boardSize) : boardSize(boardSize) {}
 
+void Game::pass() {
+    undoStack.push(board);        
+    while (!redoStack.empty()) redoStack.pop(); // new history from this move
+    board.pass();
+}
+
+void Game::resign() {
+    board.resign();
+}
+
 MoveResult Game::play(int r, int c) {
     Game::noticeRemainTime = Game::noticeTime * 60;
     MoveResult result = board.checkMove(r, c);             
@@ -15,11 +25,11 @@ MoveResult Game::play(int r, int c) {
 
 MoveResult Game::easyAI() {
     Cell move = ai.chooseEasyMove(board);        
-    if (move.row == -1) {      
-        board.pass();
+    if (move.row == -1) {                       
+        pass();
         return lastMoveState = MoveResult::Success;
     }
-    return play(move.row, move.col);      
+    return play(move.row, move.col);            
 }
  
 bool Game::undo() {
