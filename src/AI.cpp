@@ -1,3 +1,4 @@
+#pragma once
 #include "AI.h"
 #include <vector>
 
@@ -37,4 +38,18 @@ Cell AI::chooseEasyMove(const Board& board) { // return {-1, -1} means pass
 
     std::uniform_int_distribution<int> pick(0, (int)moves.size() - 1);
     return moves[pick(rng)];
+}
+
+Cell AI::chooseMediumMove(const Board& board) { // return {-1, -1} means pass
+ 
+}
+
+static Piece colorToMove(const Board& board) {
+    return board.getTurn() == Turn::Black ? Piece::Black : Piece::White;
+}
+
+double AI::evaluate(const Board& board) const {
+    Player mine  = (me == Piece::Black) ? Player::A : Player::B;
+    Player enemy = (me == Piece::Black) ? Player::B : Player::A;
+    return board.getScore(mine) - board.getScore(enemy);
 }
