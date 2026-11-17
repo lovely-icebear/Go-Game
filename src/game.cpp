@@ -179,11 +179,8 @@ bool Game::loadFromFile(const std::string& path) {
     if (!readKeyValue(in, "SIZE", size) || size < 2 || size > 19) return false;
 
     PlayerConfig black, white;
-    if (version == 2) {
-        if (!readPlayer(in, "BLACK", black)) return false;
-        if (!readPlayer(in, "WHITE", white)) return false;
-    }
-
+    if (!readPlayer(in, "BLACK", black)) return false;
+    if (!readPlayer(in, "WHITE", white)) return false;
     if (!readKeyValue(in, "MOVES", count) || count < 0 || count > 10000) return false;
 
     std::vector<Cell> list;
