@@ -10,11 +10,15 @@ class ModeSelectButton {
 
 private:
     sf::FloatRect twoPlayersModeButton{
-    {490.f, 300.f}, {300.f, 70.f}
+        {490.f, 300.f}, {300.f, 70.f}
+    };
+
+    sf::FloatRect easyAIModeButton{
+        {490.f, 400.f}, {300.f, 70.f}
     };
 
     sf::FloatRect backButton{
-        {490.f, 470.f}, {300.f, 60.f}
+        {490.f, 500.f}, {300.f, 60.f}
     };
 
 public:
@@ -35,6 +39,16 @@ public:
     const sf::FloatRect& getBackButton() const {
         return backButton;
     }
+
+    // EasyAI Button
+    bool isEasyAIModeButtonClicked(sf::Vector2f pos) const {
+        return easyAIModeButton.contains(pos);
+    }
+
+    const sf::FloatRect& getEasyAIModeButton() const {
+        return easyAIModeButton;
+    }
+
 };
 
 void drawModeSelect(
@@ -42,3 +56,7 @@ void drawModeSelect(
     const sf::Font& font,
     const ModeSelectButton& gameModeButton
 ); 
+
+void setTwoPlayersMode(Game & game);
+
+void setEasyAIMode(Game & game);

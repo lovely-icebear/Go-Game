@@ -1,5 +1,19 @@
 #include "ModeSelectPage.h"
 
+void setTwoPlayersMode(Game & game) {
+    game.blackPlayer.type = PlayerType::Human;
+    game.blackPlayer.difficulty = AIDifficulty::Easy;
+    game.whitePlayer.type = PlayerType::Human;
+    game.whitePlayer.difficulty = AIDifficulty::Easy;
+}
+
+void setEasyAIMode(Game & game) {
+    game.blackPlayer.type = PlayerType::Human;
+    game.blackPlayer.difficulty = AIDifficulty::Easy;
+    game.whitePlayer.type = PlayerType::AI;
+    game.whitePlayer.difficulty = AIDifficulty::Easy;
+}
+
 void drawModeSelect(
     sf::RenderWindow& window,
     const sf::Font& font,
@@ -14,6 +28,12 @@ void drawModeSelect(
         window, font,
         modeSelectButton.getTwoPlayersModeButton(),
         "2 PLAYERS"
+    );
+
+    drawButton(
+        window, font,
+        modeSelectButton.getEasyAIModeButton(),
+        "EASY AI"
     );
 
     drawButton(
