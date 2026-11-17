@@ -11,7 +11,7 @@ enum MoveResult {
     OutOfBounds = 3,
     Success = 4
 };
-struct Point { int r, c; };
+struct Cell { int row, col; };
 
 class Board {
 public:
