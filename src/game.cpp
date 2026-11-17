@@ -1,6 +1,8 @@
 #include "game.h"
 #include "AI.h"
- 
+#include <fstream>     
+#include <cstdio>      
+
 Game::Game(int boardSize) : boardSize(boardSize), currentMove(0) {}
 
 void Game::record(int r, int c) {
@@ -58,19 +60,19 @@ bool Game::redo() {
     return true;
 }
  
-bool Game::saveToFile(const std::string& path) const {
+bool Game::saveToFile(const std::string& path) {
     std::string tmp = path + ".tmp";              // save to a temp file
     {
         std::ofstream out(tmp);
         if (!out) return false;
         out << "GOSAVE 1\n";
         out << "SIZE " << boardSize << "\n";
-        out << "MOVES " << moves.size() << "\n";
-        for (const Cell& m : moves) {
+        out << "MOVES " << move.size() << "\n";
+        for (const Cell& m : move) {
             if (m.row == -1) out << "PASS\n";
             else             out << m.row << " " << m.col << "\n";
         }
-        out << "CURRENT " << current << "\n";
+        out << "CURRENT " << currentMove << "\n";
         if (!out) return false;
     }
     std::remove(path.c_str());
@@ -136,7 +138,7 @@ bool Game::loadFromFile(const std::string& path) {
         } else {
             int r, c;
             if (w.size() != 2 || !parseInt(w[0], r) || !parseInt(w[1], c)) return false;
-            if (!inBounds(r, c)) return false;   
+            if (r < 0 || c < 0 || r >= size || c >= size) return false;   
             list.push_back({r, c});
         }
     }
