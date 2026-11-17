@@ -15,6 +15,10 @@ private:
         {680.f, 525.f}, {220.f, 60.f}
     };
     
+    sf::FloatRect saveGameButton{
+        {680.f, 600.f}, {220.f, 60.f}
+    };
+
     sf::FloatRect undoButton{
         {680.f, 225.f}, {220.f, 60.f}
     };
@@ -58,6 +62,15 @@ public:
         return backButton;
     }
     
+    // Save Game
+    bool isSaveGameButtonClick(sf::Vector2f pos) const {
+        return saveGameButton.contains(pos);
+    }
+
+    const sf::FloatRect& getSaveGameButton() const {
+        return saveGameButton;
+    }
+
     // Undo
     bool isUndoButtonClick(sf::Vector2f pos) const {
         return undoButton.contains(pos);

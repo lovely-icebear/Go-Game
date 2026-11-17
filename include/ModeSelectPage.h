@@ -17,8 +17,12 @@ private:
         {490.f, 400.f}, {300.f, 70.f}
     };
 
+    sf::FloatRect loadGameButton{
+        {490.f, 500.f}, {300.f, 70.f}
+    };
+
     sf::FloatRect backButton{
-        {490.f, 500.f}, {300.f, 60.f}
+        {490.f, 600.f}, {300.f, 60.f}
     };
 
 public:
@@ -29,6 +33,15 @@ public:
 
     const sf::FloatRect& getTwoPlayersModeButton() const {
         return twoPlayersModeButton;
+    }
+
+    // Load Game
+    bool isLoadGameButtonClicked(sf::Vector2f pos) const {
+        return loadGameButton.contains(pos);
+    }
+
+    const sf::FloatRect& getLoadGameButton() const {
+        return loadGameButton;
     }
 
     // Back button

@@ -1,4 +1,6 @@
 #include <iostream>
+#include <filesystem>
+#include <system_error>
 using namespace std;
 
 #include "board.h"
@@ -7,6 +9,7 @@ using namespace std;
 #include "ModeSelectPage.h"
 #include "HomePage.h" 
 #include "GamePage.h"
+#include "SaveSlotPanel.h"
 #include "game.h"
 
 int main() {
@@ -32,10 +35,11 @@ int main() {
     HomePageButton homeButton;
     ModeSelectButton modeSelectButton;
     GamePageButton gamePageButton;
+    SaveSlotPanel saveSlotPanel;
 
     while (window.isOpen()) {
-        if (screen == Screen::Playing) {
-            if (game.getBoard().isGameOver() >= 0) continue;
+        if (screen == Screen::Playing && !saveSlotPanel.isOpen()
+            && game.getBoard().isGameOver() < 0) {
             if (game.getBoard().getTurn() == Turn::Black && game.blackPlayer.type == PlayerType::AI) {
                 if (game.blackPlayer.difficulty == AIDifficulty::Easy) {
                     game.easyAI();
@@ -50,7 +54,58 @@ int main() {
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
+                continue;
             }
+
+            if (saveSlotPanel.isOpen()) {
+                if (const auto* mouse =
+                        event->getIf<sf::Event::MouseButtonPressed>()) {
+                    if (mouse->button == sf::Mouse::Button::Left) {
+                        const sf::Vector2f pos =
+                            window.mapPixelToCoords(mouse->position);
+
+                        if (saveSlotPanel.isCancelClicked(pos)) {
+                            saveSlotPanel.close();
+                        } else {
+                            const int slot = saveSlotPanel.getClickedSlot(pos);
+                            if (slot >= 0) {
+                                const std::string path =
+                                    SaveSlotPanel::getSlotPath(slot);
+
+                                if (saveSlotPanel.isSaving()) {
+                                    std::error_code error;
+                                    std::filesystem::create_directories(
+                                        std::filesystem::path(path).parent_path(),
+                                        error
+                                    );
+                                    if (error) {
+                                        saveSlotPanel.setMessage(
+                                            "Cannot create save folder."
+                                        );
+                                    } else if (game.saveToFile(path)) {
+                                        saveSlotPanel.refreshSlots();
+                                        saveSlotPanel.setMessage(
+                                            "Saved to slot "
+                                            + std::to_string(slot + 1) + "."
+                                        );
+                                    } else {
+                                        saveSlotPanel.setMessage("Save failed.");
+                                    }
+                                } else if (!saveSlotPanel.hasSave(slot)) {
+                                    saveSlotPanel.setMessage("Slot is empty.");
+                                } else if (game.loadFromFile(path)) {
+                                    saveSlotPanel.close();
+                                    screen = Screen::Playing;
+                                } else {
+                                    saveSlotPanel.setMessage("Load failed.");
+                                }
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+
             if (screen == Screen::Home) {
                 if (const auto* mouse =
                         event->getIf<sf::Event::MouseButtonPressed>()) {
@@ -86,6 +141,10 @@ int main() {
                             screen = Screen::Playing;
                         }
                         
+                        else if (modeSelectButton.isLoadGameButtonClicked(pos)) {
+                            saveSlotPanel.open(SaveSlotPanel::Mode::Load);
+                        }
+
                         else if (modeSelectButton.isBackButtonClicked(pos)) {
                             screen = Screen::Home;
                         }
@@ -94,23 +153,22 @@ int main() {
             }
             else if (screen == Screen::Playing) {
                 const int result = game.getBoard().isGameOver();
-                if (result == 0 || result == 1) {
-                    continue;
-                }
-
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        bool success = ui.handleClick(
-                            window,
-                            mouse->position
-                        );
-
                         sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
 
                         if (gamePageButton.isBackButtonClick(pos)) {
                             screen = Screen::ModeSelect;
                         }
                         
+                        else if (gamePageButton.isSaveGameButtonClick(pos)) {
+                            saveSlotPanel.open(SaveSlotPanel::Mode::Save);
+                        }
+
+                        else if (result == 0 || result == 1) {
+                            continue;
+                        }
+
                         else if (gamePageButton.isPassButtonClick(pos)) {
                             game.pass();
                         }
@@ -130,6 +188,10 @@ int main() {
                         else if (gamePageButton.isResetButtonClick(pos)) {
                             game.reset();
                         }
+
+                        else {
+                            ui.handleClick(window, mouse->position);
+                        }
                     }
                 }
             }
@@ -145,6 +207,7 @@ int main() {
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
         }
+        saveSlotPanel.draw(window, font);
         window.display();
     }
 

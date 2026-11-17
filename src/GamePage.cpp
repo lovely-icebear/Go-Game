@@ -45,6 +45,12 @@ void drawPlaying(
         "RESET"
     );
 
+    drawButton(
+        window, font,
+        gamePageButton.getSaveGameButton(),
+        "SAVE GAME"
+    );
+
     drawText(
         window, font,
         gamePageButton.getCurrentPlayerName(ui),
