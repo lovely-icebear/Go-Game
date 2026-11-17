@@ -3,7 +3,7 @@
 #include <fstream>     
 #include <cstdio>      
 
-Game::Game(int boardSize) : boardSize(boardSize), currentMove(0) {}
+Game::Game(int boardSize) : boardSize(boardSize), board(boardSize), currentMove(0) {}   
 
 void Game::record(int r, int c) {
     move.resize(currentMove);
@@ -12,6 +12,7 @@ void Game::record(int r, int c) {
 }
 
 void Game::pass() {
+    if (board.isGameOver() != -1) return;                 
     while (!redoStack.empty()) redoStack.pop(); 
     undoStack.push(board);   
     record(-1, -1);
@@ -24,6 +25,7 @@ void Game::resign() {
 
 MoveResult Game::play(int r, int c) {
     Game::noticeRemainTime = Game::noticeTime * 60;
+    if (board.isGameOver() != -1) return Game::lastMoveState = MoveResult::Occupied;   // SUA: van da ket thuc
     MoveResult result = board.checkMove(r, c);             
     if (result != MoveResult::Success) return Game::lastMoveState = result;   
     undoStack.push(board); 
@@ -40,6 +42,30 @@ MoveResult Game::easyAI() {
         return lastMoveState = MoveResult::Success;
     }
     return play(position.row, position.col);            
+}
+
+static const PlayerConfig& currentConfig(const Board& board, const PlayerConfig& black, const PlayerConfig& white) {
+    return board.getTurn() == Turn::Black ? black : white;
+}
+
+bool Game::isAITurn() const {
+    if (board.isGameOver() != -1) return false;
+    return currentConfig(board, blackPlayer, whitePlayer).type == PlayerType::AI;
+}
+
+MoveResult Game::aiMove() {
+    if (!isAITurn()) return lastMoveState = MoveResult::Occupied;
+    AIDifficulty level = currentConfig(board, blackPlayer, whitePlayer).difficulty;
+
+    Cell position;
+    if (level == AIDifficulty::Easy) position = ai.chooseEasyMove(board);
+    else                             position = ai.chooseMediumMove(board);
+
+    if (position.row == -1) {
+        pass();
+        return lastMoveState = MoveResult::Success;
+    }
+    return play(position.row, position.col);
 }
  
 bool Game::undo() {
@@ -59,14 +85,23 @@ bool Game::redo() {
     currentMove++;
     return true;
 }
+
+static std::string configToString(const PlayerConfig& p) {
+    std::string type = (p.type == PlayerType::AI) ? "AI" : "Human";
+    std::string level = (p.difficulty == AIDifficulty::Easy) ? "Easy"
+                      : (p.difficulty == AIDifficulty::Medium) ? "Medium" : "Hard";
+    return type + " " + level;
+}
  
 bool Game::saveToFile(const std::string& path) {
     std::string tmp = path + ".tmp";              // save to a temp file
     {
         std::ofstream out(tmp);
         if (!out) return false;
-        out << "GOSAVE 1\n";
+        out << "GOSAVE 1\n";                                         
         out << "SIZE " << boardSize << "\n";
+        out << "BLACK " << configToString(blackPlayer) << "\n";     
+        out << "WHITE " << configToString(whitePlayer) << "\n";      
         out << "MOVES " << move.size() << "\n";
         for (const Cell& m : move) {
             if (m.row == -1) out << "PASS\n";
@@ -121,12 +156,31 @@ static bool readKeyValue(std::ifstream& in, const std::string& key, int& value) 
     return nextLine(in, w) && w.size() == 2 && w[0] == key && parseInt(w[1], value);
 }
 
+static bool readPlayer(std::ifstream& in, const std::string& key, PlayerConfig& p) {
+    std::vector<std::string> w;
+    if (!nextLine(in, w) || w.size() != 3 || w[0] != key) return false;
+
+    if (w[1] == "Human")   p.type = PlayerType::Human;
+    else if (w[1] == "AI") p.type = PlayerType::AI;
+    else return false;
+
+    if (w[2] == "Easy")        p.difficulty = AIDifficulty::Easy;
+    else if (w[2] == "Medium") p.difficulty = AIDifficulty::Medium;
+    else if (w[2] == "Hard")   p.difficulty = AIDifficulty::Hard;
+    else return false;
+    return true;
+}
+
 bool Game::loadFromFile(const std::string& path) {
     std::ifstream in(path);
     if (!in) return false;                                  
     int version, size, count, cur;
-    if (!readKeyValue(in, "GOSAVE", version) || version != 1) return false;
+    if (!readKeyValue(in, "GOSAVE", version) || (version != 1)) return false;
     if (!readKeyValue(in, "SIZE", size) || size < 2 || size > 19) return false;
+
+    PlayerConfig black, white;
+    if (!readPlayer(in, "BLACK", black)) return false;
+    if (!readPlayer(in, "WHITE", white)) return false;
     if (!readKeyValue(in, "MOVES", count) || count < 0 || count > 10000) return false;
 
     std::vector<Cell> list;
@@ -156,6 +210,11 @@ bool Game::loadFromFile(const std::string& path) {
     }
     for (int i = 0; i < count - cur; i++) g.undo();          
 
+    g.blackPlayer = black;                                   
+    g.whitePlayer = white;
+    g.lastMoveState = MoveResult::Success;                  
+    g.noticeRemainTime = 0;
+
     *this = g;
     return true;
 }
@@ -168,7 +227,7 @@ void Game::reset() {
     lastMoveState = MoveResult::Success;
     noticeRemainTime = 0;
     move.clear();
-    currentMove = -1;
+    currentMove = 0;                                     
 }
  
 const Board& Game::getBoard() const { return board; }
