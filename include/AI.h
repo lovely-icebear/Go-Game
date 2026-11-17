@@ -2,10 +2,6 @@
 #include <random>
 #include "board.h"
 
-struct Cell {
-    int row, col;
-};
-
 class AI {
 public:
     AI();
