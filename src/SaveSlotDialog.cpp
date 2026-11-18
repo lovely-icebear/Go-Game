@@ -1,0 +1,90 @@
+#include "SaveSlotDialog.h"
+#include <filesystem>
+#include <system_error>
+
+namespace {
+std::string slotPath(int index) {
+    return "saves/slot" + std::to_string(index + 1) + ".save";
+}
+}
+
+sf::FloatRect SaveSlotDialog::slotButton(int index) const {
+    return {{420.f, 270.f + index * 80.f}, {440.f, 60.f}};
+}
+
+bool SaveSlotDialog::isOpen() const {
+    return mode != SaveSlotMode::Closed;
+}
+
+void SaveSlotDialog::open(SaveSlotMode newMode) {
+    mode = newMode;
+    message.clear();
+}
+
+bool SaveSlotDialog::handleClick(sf::Vector2f pos, Game& game) {
+    if (!isOpen()) return false;
+    if (closeButton.contains(pos)) {
+        mode = SaveSlotMode::Closed;
+        return false;
+    }
+
+    for (int i = 0; i < 3; ++i) {
+        if (!slotButton(i).contains(pos)) continue;
+        const std::string path = slotPath(i);
+
+        if (mode == SaveSlotMode::Load) {
+            if (!game.loadFromFile(path)) {
+                message = "Cannot load: missing or invalid save file.";
+                return false;
+            }
+            mode = SaveSlotMode::Closed;
+            return true;
+        }
+
+        std::error_code error;
+        std::filesystem::create_directories("saves", error);
+        if (error || !game.saveToFile(path)) {
+            message = "Cannot save. Check the folder and permissions.";
+        } else {
+            message = "Saved to Slot " + std::to_string(i + 1) + ".";
+        }
+        return false;
+    }
+    return false;
+}
+
+void SaveSlotDialog::draw(
+    sf::RenderWindow& window, const sf::Font& font
+) const {
+    if (!isOpen()) return;
+
+    const auto& view = window.getView();
+    sf::RectangleShape overlay(view.getSize());
+    overlay.setPosition(view.getCenter() - view.getSize() / 2.f);
+    overlay.setFillColor(sf::Color(0, 0, 0, 160));
+    window.draw(overlay);
+
+    sf::RectangleShape panel({520.f, 470.f});
+    panel.setPosition({380.f, 180.f});
+    panel.setFillColor(sf::Color(40, 50, 40));
+    panel.setOutlineColor(sf::Color(220, 190, 120));
+    panel.setOutlineThickness(2.f);
+    window.draw(panel);
+
+    drawText(window, font,
+             mode == SaveSlotMode::Save ? "SAVE GAME" : "LOAD GAME",
+             32, {640.f, 220.f});
+
+    for (int i = 0; i < 3; ++i) {
+        std::string label = "Slot " + std::to_string(i + 1)
+                          + ": slot" + std::to_string(i + 1) + ".save";
+        std::error_code error;
+        const bool exists = std::filesystem::exists(slotPath(i), error);
+        if (error) label += " (Unavailable)";
+        else if (!exists) label += " (Empty)";
+        drawButton(window, font, slotButton(i), label);
+    }
+
+    drawButton(window, font, closeButton, "CLOSE");
+    drawText(window, font, message, 18, {640.f, 615.f});
+}
