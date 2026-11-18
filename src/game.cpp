@@ -58,8 +58,17 @@ MoveResult Game::aiMove() {
     AIDifficulty level = currentConfig(board, blackPlayer, whitePlayer).difficulty;
 
     Cell position;
-    if (level == AIDifficulty::Easy) position = ai.chooseEasyMove(board);
-    else                             position = ai.chooseMediumMove(board);
+    switch (level) {
+        case AIDifficulty::Easy:
+            position = ai.chooseEasyMove(board);
+            break;
+        case AIDifficulty::Medium:
+            position = ai.chooseMediumMove(board);
+            break;
+        case AIDifficulty::Hard:
+            position = ai.chooseHardMove(board);
+            break;
+    }
 
     if (position.row == -1) {
         pass();

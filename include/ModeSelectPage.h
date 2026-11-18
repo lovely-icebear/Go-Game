@@ -10,19 +10,27 @@ class ModeSelectButton {
 
 private:
     sf::FloatRect twoPlayersModeButton{
-        {490.f, 300.f}, {300.f, 70.f}
+        {490.f, 250.f}, {300.f, 60.f}
     };
 
     sf::FloatRect easyAIModeButton{
-        {490.f, 400.f}, {300.f, 70.f}
+        {490.f, 325.f}, {300.f, 60.f}
+    };
+
+    sf::FloatRect mediumAIModeButton{
+        {490.f, 400.f}, {300.f, 60.f}
+    };
+
+    sf::FloatRect hardAIModeButton{
+        {490.f, 475.f}, {300.f, 60.f}
     };
 
     sf::FloatRect loadGameButton{
-        {490.f, 500.f}, {300.f, 70.f}
+        {490.f, 550.f}, {300.f, 60.f}
     };
 
     sf::FloatRect backButton{
-        {490.f, 600.f}, {300.f, 60.f}
+        {490.f, 625.f}, {300.f, 60.f}
     };
 
 public:
@@ -62,6 +70,24 @@ public:
         return easyAIModeButton;
     }
 
+    // MediumAI Button
+    bool isMediumAIModeButtonClicked(sf::Vector2f pos) const {
+        return mediumAIModeButton.contains(pos);
+    }
+
+    const sf::FloatRect& getMediumAIModeButton() const {
+        return mediumAIModeButton;
+    }
+
+    // HardAI Button
+    bool isHardAIModeButtonClicked(sf::Vector2f pos) const {
+        return hardAIModeButton.contains(pos);
+    }
+
+    const sf::FloatRect& getHardAIModeButton() const {
+        return hardAIModeButton;
+    }
+
 };
 
 void drawModeSelect(
@@ -73,3 +99,7 @@ void drawModeSelect(
 void setTwoPlayersMode(Game & game);
 
 void setEasyAIMode(Game & game);
+
+void setMediumAIMode(Game & game);
+
+void setHardAIMode(Game & game);

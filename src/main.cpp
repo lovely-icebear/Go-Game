@@ -37,15 +37,10 @@ int main() {
 
     while (window.isOpen()) {
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() && game.getBoard().isGameOver() < 0) {
-            if (game.getBoard().getTurn() == Turn::Black && game.blackPlayer.type == PlayerType::AI) {
-                if (game.blackPlayer.difficulty == AIDifficulty::Easy) {
-                    game.easyAI();
-                }
-            }
-            else if (game.getBoard().getTurn() == Turn::White && game.whitePlayer.type == PlayerType::AI) {
-                if (game.whitePlayer.difficulty == AIDifficulty::Easy) {
-                    game.easyAI();
-                }
+            const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
+                ? game.blackPlayer : game.whitePlayer;
+            if (player.type == PlayerType::AI) {
+                game.aiMove();
             }
         }
         while (const auto event = window.pollEvent()) {
@@ -99,6 +94,20 @@ int main() {
                             screen = Screen::Playing;
                         }
                         
+                        else if (modeSelectButton.isMediumAIModeButtonClicked(pos)) {
+                            gameMode = GameMode::TwoPlayer;
+                            game = Game(9);
+                            setMediumAIMode(game);
+                            screen = Screen::Playing;
+                        }
+
+                        else if (modeSelectButton.isHardAIModeButtonClicked(pos)) {
+                            gameMode = GameMode::TwoPlayer;
+                            game = Game(9);
+                            setHardAIMode(game);
+                            screen = Screen::Playing;
+                        }
+
                         else if (modeSelectButton.isLoadGameButtonClicked(pos)) {
                             saveSlotDialog.open(SaveSlotMode::Load);
                         }

@@ -28,6 +28,7 @@ public:
 
     MoveResult play(int r, int c);   
     MoveResult easyAI();
+    MoveResult aiMove();
     bool undo();               // return true if can roll back one move
     bool redo();               // return true if can go up one move
     void reset();              // new board
@@ -46,7 +47,6 @@ private:
     AI ai;
     void record(int r, int c);  
     bool isAITurn() const;
-    MoveResult aiMove();
     std::stack<Board> undoStack;   
     std::stack<Board> redoStack;  
     std::vector<Cell> move;
