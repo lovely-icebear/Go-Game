@@ -14,6 +14,16 @@ void setEasyAIMode(Game & game) {
     game.whitePlayer.difficulty = AIDifficulty::Easy;
 }
 
+void setMediumAIMode(Game & game) {
+    setEasyAIMode(game);
+    game.whitePlayer.difficulty = AIDifficulty::Medium;
+}
+
+void setHardAIMode(Game & game) {
+    setEasyAIMode(game);
+    game.whitePlayer.difficulty = AIDifficulty::Hard;
+}
+
 void drawModeSelect(
     sf::RenderWindow& window,
     const sf::Font& font,
@@ -34,6 +44,18 @@ void drawModeSelect(
         window, font,
         modeSelectButton.getEasyAIModeButton(),
         "EASY AI"
+    );
+
+    drawButton(
+        window, font,
+        modeSelectButton.getMediumAIModeButton(),
+        "MEDIUM AI"
+    );
+
+    drawButton(
+        window, font,
+        modeSelectButton.getHardAIModeButton(),
+        "HARD AI"
     );
 
     drawButton(
