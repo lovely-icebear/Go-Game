@@ -62,6 +62,11 @@ void drawPlaying(
         ui.game.noticeRemainTime--;
     }
     drawGameResultPanel(window, font, ui.game.getBoard());
+    drawButton(
+        window, font,
+        gamePageButton.getSaveGameButton(),
+        "Save Game"
+    );
 }
 
 void drawGameResultPanel(

@@ -37,6 +37,12 @@ void drawModeSelect(
     );
 
     drawButton(
+        window, font,
+        modeSelectButton.getLoadGameButton(),
+        "Load Game"
+    );
+
+    drawButton(
         window,
         font,
         modeSelectButton.getBackButton(),

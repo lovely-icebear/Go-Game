@@ -8,6 +8,7 @@ using namespace std;
 #include "HomePage.h" 
 #include "GamePage.h"
 #include "game.h"
+#include "SaveSlotDialog.h"
 
 int main() {
     sf::RenderWindow window(
@@ -32,10 +33,10 @@ int main() {
     HomePageButton homeButton;
     ModeSelectButton modeSelectButton;
     GamePageButton gamePageButton;
+    SaveSlotDialog saveSlotDialog;
 
     while (window.isOpen()) {
-        if (screen == Screen::Playing) {
-            if (game.getBoard().isGameOver() >= 0) continue;
+        if (screen == Screen::Playing && !saveSlotDialog.isOpen() && game.getBoard().isGameOver() < 0) {
             if (game.getBoard().getTurn() == Turn::Black && game.blackPlayer.type == PlayerType::AI) {
                 if (game.blackPlayer.difficulty == AIDifficulty::Easy) {
                     game.easyAI();
@@ -50,6 +51,18 @@ int main() {
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
+                continue;
+            }
+            if (saveSlotDialog.isOpen()) {
+                if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
+                    if (mouse->button == sf::Mouse::Button::Left) {
+                        const auto pos = window.mapPixelToCoords(mouse->position);
+                        if (saveSlotDialog.handleClick(pos, game)) {
+                            screen = Screen::Playing;
+                        }
+                    }
+                }
+                continue;
             }
             if (screen == Screen::Home) {
                 if (const auto* mouse =
@@ -79,13 +92,16 @@ int main() {
                             screen = Screen::Playing;
                         }
 
-                        if (modeSelectButton.isEasyAIModeButtonClicked(pos)) {
+                        else if (modeSelectButton.isEasyAIModeButtonClicked(pos)) {
                             gameMode = GameMode::TwoPlayer;
                             game = Game(9);
                             setEasyAIMode(game);
                             screen = Screen::Playing;
                         }
                         
+                        else if (modeSelectButton.isLoadGameButtonClicked(pos)) {
+                            saveSlotDialog.open(SaveSlotMode::Load);
+                        }
                         else if (modeSelectButton.isBackButtonClicked(pos)) {
                             screen = Screen::Home;
                         }
@@ -93,24 +109,22 @@ int main() {
                 }
             }
             else if (screen == Screen::Playing) {
-                const int result = game.getBoard().isGameOver();
-                if (result == 0 || result == 1) {
-                    continue;
-                }
-
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        bool success = ui.handleClick(
-                            window,
-                            mouse->position
-                        );
-
                         sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
 
                         if (gamePageButton.isBackButtonClick(pos)) {
                             screen = Screen::ModeSelect;
                         }
                         
+                        else if (gamePageButton.isSaveGameButtonClick(pos)) {
+                            saveSlotDialog.open(SaveSlotMode::Save);
+                        }
+
+                        else if (game.getBoard().isGameOver() >= 0) {
+                            continue;
+                        }
+
                         else if (gamePageButton.isPassButtonClick(pos)) {
                             game.pass();
                         }
@@ -130,6 +144,10 @@ int main() {
                         else if (gamePageButton.isResetButtonClick(pos)) {
                             game.reset();
                         }
+
+                        else {
+                            ui.handleClick(window, mouse->position);
+                        }
                     }
                 }
             }
@@ -145,6 +163,7 @@ int main() {
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
         }
+        saveSlotDialog.draw(window, font);
         window.display();
     }
 
