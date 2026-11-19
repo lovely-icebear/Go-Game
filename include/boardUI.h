@@ -16,6 +16,7 @@ public:
     explicit BoardUI(Game& g);
     
     void draw(sf::RenderWindow& window) const;
+    void drawHoverStone(sf::RenderWindow& window) const;
     MoveResult handleClick(const sf::RenderWindow& window, sf::Vector2i pixel);
     // void drawScore(sf::RenderWindow& window) const; 
 

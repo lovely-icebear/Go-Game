@@ -87,6 +87,58 @@ void BoardUI::draw(sf::RenderWindow& window) const {
     // drawScore(window);
 }
 
+void BoardUI::drawHoverStone(sf::RenderWindow& window) const {
+    const Board& board = game.getBoard();
+    const int n = board.getSize();
+
+    if (n < 2 || !window.hasFocus() || board.isGameOver() != -1)
+        return;
+
+    const bool isBlack = board.getTurn() == Turn::Black;
+    const PlayerConfig& player =
+        isBlack ? game.blackPlayer : game.whitePlayer;
+    if (player.type != PlayerType::Human) return;
+
+    const sf::Vector2i pixel = sf::Mouse::getPosition(window);
+    const auto size = window.getSize();
+    if (pixel.x < 0 || pixel.y < 0 ||
+        pixel.x >= static_cast<int>(size.x) ||
+        pixel.y >= static_cast<int>(size.y))
+        return;
+
+    const auto mouse = window.mapPixelToCoords(pixel);
+    const float step = (BOARD_SIZE - 2 * PADDING) / (n - 1);
+    const float radius = std::min(step * 0.42f, PADDING - 2.f);
+
+    const int c = std::lround((mouse.x - X - PADDING) / step);
+    const int r = std::lround((mouse.y - Y - PADDING) / step);
+    if (r < 0 || r >= n || c < 0 || c >= n) return;
+
+    const sf::Vector2f center{
+        X + PADDING + c * step,
+        Y + PADDING + r * step
+    };
+    const auto delta = mouse - center;
+    if (delta.x * delta.x + delta.y * delta.y > radius * radius)
+        return;
+
+    if (board.checkMove(r, c) != MoveResult::Success) return;
+
+    sf::CircleShape stone(radius);
+    stone.setOrigin({radius, radius});
+    stone.setPosition(center);
+    stone.setFillColor(isBlack
+        ? sf::Color(0, 0, 0, 128)
+        : sf::Color(255, 255, 255, 128));
+
+    if (!isBlack) {
+        stone.setOutlineColor(sf::Color(0, 0, 0, 128));
+        stone.setOutlineThickness(1.f);
+    }
+
+    window.draw(stone);
+}
+
 MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pixel) {
     int n = game.getBoard().getSize();
     if (n < 2) return MoveResult::OutOfBounds;

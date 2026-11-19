@@ -181,6 +181,9 @@ int main() {
         }
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
+            if (!saveSlotDialog.isOpen()) {
+                ui.drawHoverStone(window);
+            }
         }
         saveSlotDialog.draw(window, font);
         window.display();
