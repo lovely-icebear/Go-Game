@@ -41,6 +41,7 @@ public:
     void makeMove(int r, int c);
     double getScore(Player player) const;
     Turn getTurn() const;
+    Cell getLastMove() const;
     void resign();
     void pass();
     int isGameOver() const;
@@ -51,6 +52,7 @@ private:
     int size, KO_row, KO_col, passCount, winner;
     bool gameOver;
     Turn turn;
+    Cell lastMove{-1, -1};
     std::vector<std::vector<Piece>> grid;
     bool inBounds(int x, int y) const;
     bool isOccupied(int r, int c) const;

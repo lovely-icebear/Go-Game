@@ -82,7 +82,7 @@ int main() {
 
                         if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
                             gameMode = GameMode::TwoPlayer;
-                            game = Game(9);
+                            game = Game(17);
                             setTwoPlayersMode(game);
                             screen = Screen::Playing;
                         }

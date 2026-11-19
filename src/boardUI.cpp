@@ -83,6 +83,32 @@ void BoardUI::draw(sf::RenderWindow& window) const {
             window.draw(stone);
         }
     }
+    // Mark the last move
+    const Cell lastMove = game.getBoard().getLastMove();
+    if (lastMove.row >= 0 && lastMove.row < n &&
+        lastMove.col >= 0 && lastMove.col < n) {
+        const Piece piece =
+            game.getBoard().at(lastMove.row, lastMove.col);
+
+        if (piece == Piece::Black || piece == Piece::White) {
+            const float markerRadius = radius * 0.1f;
+            sf::CircleShape marker(markerRadius);
+            marker.setOrigin({markerRadius, markerRadius});
+            marker.setPosition({
+                X + PADDING + lastMove.col * step,
+                Y + PADDING + lastMove.row * step
+            });
+            marker.setFillColor(piece == Piece::Black
+                ? sf::Color::White
+                : sf::Color::Black);
+            marker.setOutlineColor(piece == Piece::Black
+                ? sf::Color::White
+                : sf::Color::Black);
+            marker.setOutlineThickness(2.f);
+            window.draw(marker);
+        }
+    }
+
     //Score
     // drawScore(window);
 }
