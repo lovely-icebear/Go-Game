@@ -68,6 +68,7 @@ void Board::makeMove(int r, int c) {
     Piece enemy = (me == Piece::White) ? Piece::Black : Piece::White;
 
     grid[r][c] = me;   
+    lastMove = {r, c};
 
     int last_cap_row = -1, last_cap_col = -1;
     // find groups near by that being captured
@@ -132,7 +133,12 @@ Turn Board::getTurn() const {
     return turn; 
 }
 
+Cell Board::getLastMove() const {
+    return lastMove;
+}
+
 void Board::pass() {
+    lastMove = {-1, -1};
     KO_row = KO_col = -1;                
     turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
     passCount++;
