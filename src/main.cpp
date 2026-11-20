@@ -82,7 +82,7 @@ int main() {
 
                         if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
                             gameMode = GameMode::TwoPlayer;
-                            game = Game(9);
+                            game = Game(17);
                             setTwoPlayersMode(game);
                             screen = Screen::Playing;
                         }
@@ -122,16 +122,26 @@ int main() {
                     if (mouse->button == sf::Mouse::Button::Left) {
                         sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
 
+                        if (game.getBoard().isGameOver() >= 0) {
+                            const auto center = window.getView().getCenter();
+                            if (gamePageButton.getPlayAgainButton(center).contains(pos)) {
+                                game.reset();
+                            }
+                            else if (gamePageButton.getResultModeButton(center).contains(pos)) {
+                                screen = Screen::ModeSelect;
+                            }
+                            else if (gamePageButton.getResultHomeButton(center).contains(pos)) {
+                                screen = Screen::Home;
+                            }
+                            continue;
+                        }
+
                         if (gamePageButton.isBackButtonClick(pos)) {
                             screen = Screen::ModeSelect;
                         }
                         
                         else if (gamePageButton.isSaveGameButtonClick(pos)) {
                             saveSlotDialog.open(SaveSlotMode::Save);
-                        }
-
-                        else if (game.getBoard().isGameOver() >= 0) {
-                            continue;
                         }
 
                         else if (gamePageButton.isPassButtonClick(pos)) {
@@ -171,6 +181,9 @@ int main() {
         }
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
+            if (!saveSlotDialog.isOpen()) {
+                ui.drawHoverStone(window);
+            }
         }
         saveSlotDialog.draw(window, font);
         window.display();

@@ -1,4 +1,3 @@
-#pragma once
 #include "AI.h"
 #include <vector>
 
@@ -41,7 +40,11 @@ Cell AI::chooseEasyMove(const Board& board) { // return {-1, -1} means pass
 }
 
 Cell AI::chooseMediumMove(const Board& board) { // return {-1, -1} means pass
- 
+    return chooseEasyMove(board);
+}
+
+Cell AI::chooseHardMove(const Board& board) { // return {-1, -1} means pass
+    return chooseEasyMove(board);
 }
 
 static Piece colorToMove(const Board& board) {

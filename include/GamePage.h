@@ -44,6 +44,18 @@ private:
     };
 
 public:
+    sf::FloatRect getPlayAgainButton(sf::Vector2f center) const {
+        return {{center.x - 280.f, center.y + 65.f}, {170.f, 55.f}};
+    }
+
+    sf::FloatRect getResultModeButton(sf::Vector2f center) const {
+        return {{center.x - 85.f, center.y + 65.f}, {170.f, 55.f}};
+    }
+
+    sf::FloatRect getResultHomeButton(sf::Vector2f center) const {
+        return {{center.x + 110.f, center.y + 65.f}, {170.f, 55.f}};
+    }
+
     // Pass
     bool isPassButtonClick(sf::Vector2f pos) const {
         return passButton.contains(pos);
@@ -154,5 +166,6 @@ void drawPlaying(
 void drawGameResultPanel(
     sf::RenderWindow& window,
     const sf::Font& font,
-    const Board& board
+    const Board& board,
+    const GamePageButton& gamePageButton
 );
