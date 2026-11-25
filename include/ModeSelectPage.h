@@ -1,16 +1,34 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "screenState.h"
+#include <string>
+
+const int nBoardSize = 4;
+const int boardSize[] = {9,11,13,17};
+const std::string sBoardSize[] = {"9","11","13","17"};
 
 enum class GameMode {
     TwoPlayer,
-};
+    AImode,
+    Null,
+} ;
+
+extern GameMode gameMode;
 
 class ModeSelectButton {
 
 private:
-    sf::FloatRect twoPlayersModeButton{
+
+    sf::FloatRect boardSizeButton{
         {490.f, 250.f}, {300.f, 60.f}
+    };
+
+    sf::FloatRect twoPlayersModeButton{
+        {490.f, 325.f}, {300.f, 60.f}
+    };
+
+    sf::FloatRect AIModeButton{
+        {490.f, 400.f}, {300.f, 60.f}
     };
 
     sf::FloatRect easyAIModeButton{
@@ -26,11 +44,15 @@ private:
     };
 
     sf::FloatRect loadGameButton{
+        {490.f, 475.f}, {300.f, 60.f}
+    };
+
+    sf::FloatRect backButton1{
         {490.f, 550.f}, {300.f, 60.f}
     };
 
-    sf::FloatRect backButton{
-        {490.f, 625.f}, {300.f, 60.f}
+    sf::FloatRect backButton2{
+        {490.f, 550.f}, {300.f, 60.f}
     };
 
 public:
@@ -54,11 +76,23 @@ public:
 
     // Back button
     bool isBackButtonClicked(sf::Vector2f pos) const {
-        return backButton.contains(pos);
+        sf::FloatRect  backButton = (gameMode == GameMode::AImode) ? backButton1 : backButton2;
+        if (gameMode == GameMode::Null) return backButton.contains(pos);
+        else return backButton.contains(pos);
     }
 
-    const sf::FloatRect& getBackButton() const {
+    const sf::FloatRect getBackButton() const {
+        sf::FloatRect  backButton = (gameMode == GameMode::AImode) ? backButton1 : backButton2;
         return backButton;
+    }
+
+    // AI Mode Button
+    bool isAIModeButtonClicked(sf::Vector2f pos) const {
+        return AIModeButton.contains(pos);
+    }
+
+    const sf::FloatRect& getAIModeButton() const {
+        return AIModeButton;
     }
 
     // EasyAI Button
@@ -87,6 +121,17 @@ public:
     const sf::FloatRect& getHardAIModeButton() const {
         return hardAIModeButton;
     }
+    
+    // Board Size Button
+    bool isBoardSizeButtonClicked(sf::Vector2f pos) const {
+        return boardSizeButton.contains(pos);
+    }
+
+    const sf::FloatRect& getBoardSizeButton() const {
+        return boardSizeButton;
+    }
+
+    int boardSizeID = 0;
 
 };
 
