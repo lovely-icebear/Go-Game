@@ -10,6 +10,8 @@ using namespace std;
 #include "game.h"
 #include "SaveSlotDialog.h"
 
+GameMode gameMode = GameMode::Null;
+
 int main() {
     sf::RenderWindow window(
         sf::VideoMode({1280, 720}),
@@ -25,7 +27,6 @@ int main() {
     }
 
     Screen screen = Screen::Home;
-    auto gameMode = GameMode::TwoPlayer;
 
     Game game(9);
     BoardUI ui(game);
@@ -68,6 +69,7 @@ int main() {
 
                         if (homeButton.isModeClicked(pos)) {
                             screen = Screen::ModeSelect;
+                            gameMode = GameMode::Null;
                         }
                     }
                 }
@@ -79,40 +81,50 @@ int main() {
                     if (mouse->button == sf::Mouse::Button::Left) {
                         sf::Vector2f pos =
                             window.mapPixelToCoords(mouse->position);
-
-                        if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
-                            gameMode = GameMode::TwoPlayer;
-                            game = Game(17);
-                            setTwoPlayersMode(game);
-                            screen = Screen::Playing;
-                        }
-
-                        else if (modeSelectButton.isEasyAIModeButtonClicked(pos)) {
-                            gameMode = GameMode::TwoPlayer;
-                            game = Game(9);
-                            setEasyAIMode(game);
-                            screen = Screen::Playing;
-                        }
-                        
-                        else if (modeSelectButton.isMediumAIModeButtonClicked(pos)) {
-                            gameMode = GameMode::TwoPlayer;
-                            game = Game(9);
-                            setMediumAIMode(game);
-                            screen = Screen::Playing;
-                        }
-
-                        else if (modeSelectButton.isHardAIModeButtonClicked(pos)) {
-                            gameMode = GameMode::TwoPlayer;
-                            game = Game(9);
-                            setHardAIMode(game);
-                            screen = Screen::Playing;
-                        }
-
-                        else if (modeSelectButton.isLoadGameButtonClicked(pos)) {
+                            
+                        if (gameMode == GameMode::Null) {
+                            if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
+                                gameMode = GameMode::TwoPlayer;
+                                game = Game(boardSize[modeSelectButton.boardSizeID]);
+                                setTwoPlayersMode(game);
+                                screen = Screen::Playing;
+                            }
+                            else if (modeSelectButton.isAIModeButtonClicked(pos)) {
+                                gameMode = GameMode::AImode;
+                            }
+                            else if (modeSelectButton.isLoadGameButtonClicked(pos)) {
                             saveSlotDialog.open(SaveSlotMode::Load);
+                            }
                         }
-                        else if (modeSelectButton.isBackButtonClicked(pos)) {
-                            screen = Screen::Home;
+                        else if (gameMode == GameMode::AImode) {
+                            if (modeSelectButton.isEasyAIModeButtonClicked(pos)) {
+                                game = Game(boardSize[modeSelectButton.boardSizeID]);
+                                setEasyAIMode(game);
+                                screen = Screen::Playing;
+                            }
+                            
+                            else if (modeSelectButton.isMediumAIModeButtonClicked(pos)) {
+                                game = Game(boardSize[modeSelectButton.boardSizeID]);
+                                setMediumAIMode(game);
+                                screen = Screen::Playing;
+                            }
+
+                            else if (modeSelectButton.isHardAIModeButtonClicked(pos)) {
+                                game = Game(boardSize[modeSelectButton.boardSizeID]);
+                                setHardAIMode(game);
+                                screen = Screen::Playing;
+                            }
+                        }
+                        if (modeSelectButton.isBackButtonClicked(pos)) {
+                            if (gameMode == GameMode::AImode) {
+                                gameMode = GameMode::Null;
+                            }
+                            else {
+                                screen = Screen::Home;
+                            }
+                        }
+                        else if (modeSelectButton.isBoardSizeButtonClicked(pos)) {
+                            (modeSelectButton.boardSizeID += 1) %= nBoardSize;
                         }
                     }
                 }
@@ -129,6 +141,7 @@ int main() {
                             }
                             else if (gamePageButton.getResultModeButton(center).contains(pos)) {
                                 screen = Screen::ModeSelect;
+                                gameMode = GameMode::Null;
                             }
                             else if (gamePageButton.getResultHomeButton(center).contains(pos)) {
                                 screen = Screen::Home;
@@ -138,6 +151,7 @@ int main() {
 
                         if (gamePageButton.isBackButtonClick(pos)) {
                             screen = Screen::ModeSelect;
+                            gameMode = GameMode::Null;
                         }
                         
                         else if (gamePageButton.isSaveGameButtonClick(pos)) {

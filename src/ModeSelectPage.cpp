@@ -34,40 +34,56 @@ void drawModeSelect(
         50, {640.f, 180.f}
     );
 
-    drawButton(
-        window, font,
-        modeSelectButton.getTwoPlayersModeButton(),
-        "2 PLAYERS"
-    );
+    if (gameMode == GameMode::AImode) {
+        drawButton(
+            window, font,
+            modeSelectButton.getEasyAIModeButton(),
+            "EASY AI"
+        );
 
-    drawButton(
-        window, font,
-        modeSelectButton.getEasyAIModeButton(),
-        "EASY AI"
-    );
+        drawButton(
+            window, font,
+            modeSelectButton.getMediumAIModeButton(),
+            "MEDIUM AI"
+        );
 
-    drawButton(
-        window, font,
-        modeSelectButton.getMediumAIModeButton(),
-        "MEDIUM AI"
-    );
+        drawButton(
+            window, font,
+            modeSelectButton.getHardAIModeButton(),
+            "HARD AI"
+        );
+    }
+    else {
+        drawButton(
+            window, font,
+            modeSelectButton.getTwoPlayersModeButton(),
+            "2 PLAYERS"
+        );
 
-    drawButton(
-        window, font,
-        modeSelectButton.getHardAIModeButton(),
-        "HARD AI"
-    );
+        drawButton(
+            window, font,
+            modeSelectButton.getAIModeButton(),
+            "AI Mode"
+        );
 
-    drawButton(
-        window, font,
-        modeSelectButton.getLoadGameButton(),
-        "Load Game"
-    );
+        drawButton(
+            window, font,
+            modeSelectButton.getLoadGameButton(),
+            "Load Game"
+        );
+    }
 
     drawButton(
         window,
         font,
         modeSelectButton.getBackButton(),
         "BACK"
+    );
+
+    drawButton(
+        window,
+        font,
+        modeSelectButton.getBoardSizeButton(),
+        "Board Size: " + sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID]
     );
 }
