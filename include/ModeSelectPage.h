@@ -3,9 +3,9 @@
 #include "screenState.h"
 #include <string>
 
-const int nBoardSize = 4;
-const int boardSize[] = {9,11,13,17};
-const std::string sBoardSize[] = {"9","11","13","17"};
+const int nBoardSize = 3;
+const int boardSize[] = {9,13,19};
+const std::string sBoardSize[] = {"9","13","19"};
 
 enum class GameMode {
     TwoPlayer,
