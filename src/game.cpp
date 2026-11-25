@@ -77,7 +77,7 @@ MoveResult Game::aiMove() {
     return play(position.row, position.col);
 }
  
-bool Game::undo() {
+bool Game::singleUndo() {
     if (undoStack.empty()) return false;
     redoStack.push(board);                      // for making redo
     board = undoStack.top();                    
@@ -85,13 +85,29 @@ bool Game::undo() {
     currentMove--;
     return true;
 }
+
+bool Game::undo() {
+    if (whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) { 
+        if (!singleUndo()) return false;
+        if (!singleUndo()) return false;
+    } else return singleUndo();
+    return true;
+}
  
-bool Game::redo() {
+bool Game::singleRedo() {
     if (redoStack.empty()) return false;
     undoStack.push(board);                      
     board = redoStack.top();                   
     redoStack.pop();
     currentMove++;
+    return true;
+}
+
+bool Game::redo() {
+    if (whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) { 
+        if (!singleRedo()) return false;
+        if (!singleRedo()) return false;
+    } else return singleRedo();
     return true;
 }
 
