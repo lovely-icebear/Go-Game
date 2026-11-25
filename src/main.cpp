@@ -37,10 +37,13 @@ int main() {
     SaveSlotDialog saveSlotDialog;
 
     while (window.isOpen()) {
+        bool blockInputThisFrame = false;
+
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() && game.getBoard().isGameOver() < 0) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
+                blockInputThisFrame = true;
                 game.aiMove();
             }
         }
@@ -49,6 +52,20 @@ int main() {
                 window.close();
                 continue;
             }
+            if (screen == Screen::Playing &&
+                !saveSlotDialog.isOpen() &&
+                game.getBoard().isGameOver() < 0) {
+                const PlayerConfig& currentPlayer =
+                    game.getBoard().getTurn() == Turn::Black
+                        ? game.blackPlayer : game.whitePlayer;
+
+                if (currentPlayer.type == PlayerType::AI) {
+                    blockInputThisFrame = true;
+                }
+            }
+
+            if (blockInputThisFrame) continue;
+
             if (saveSlotDialog.isOpen()) {
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
