@@ -38,32 +38,32 @@ void drawModeSelect(
         drawButton(
             window, font,
             modeSelectButton.getEasyAIModeButton(),
-            "EASY AI"
+            "EASY"
         );
 
         drawButton(
             window, font,
             modeSelectButton.getMediumAIModeButton(),
-            "MEDIUM AI"
+            "MEDIUM"
         );
 
         drawButton(
             window, font,
             modeSelectButton.getHardAIModeButton(),
-            "HARD AI"
+            "HARD"
         );
     }
     else {
         drawButton(
             window, font,
             modeSelectButton.getTwoPlayersModeButton(),
-            "2 PLAYERS"
+            "PvP"
         );
 
         drawButton(
             window, font,
             modeSelectButton.getAIModeButton(),
-            "AI Mode"
+            "PvAI"
         );
 
         drawButton(
