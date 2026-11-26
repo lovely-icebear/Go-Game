@@ -21,6 +21,10 @@ public:
     // void drawScore(sf::RenderWindow& window) const; 
 
 private:
+    sf::Texture boardTexture;
+    sf::Texture blackStoneTexture;
+    sf::Texture whiteStoneTexture;
+
     // Fixed board dimensions
     static constexpr float BOARD_SIZE = 560.f;
     static constexpr float PADDING = 35.f;
