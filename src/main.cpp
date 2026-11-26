@@ -9,6 +9,7 @@ using namespace std;
 #include "GamePage.h"
 #include "game.h"
 #include "SaveSlotDialog.h"
+#include "ConfirmDialog.h"
 
 GameMode gameMode = GameMode::Null;
 
@@ -35,11 +36,14 @@ int main() {
     ModeSelectButton modeSelectButton;
     GamePageButton gamePageButton;
     SaveSlotDialog saveSlotDialog;
+    ConfirmDialog confirmDialog;
+    ConfirmKind pendingConfirmation = ConfirmKind::Closed;
 
     while (window.isOpen()) {
         bool blockInputThisFrame = false;
 
-        if (screen == Screen::Playing && !saveSlotDialog.isOpen() && game.getBoard().isGameOver() < 0) {
+        if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
+            !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
@@ -50,6 +54,33 @@ int main() {
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
+                continue;
+            }
+            if (confirmDialog.isOpen()) {
+                blockInputThisFrame = true;
+                if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                    if (key->code == sf::Keyboard::Key::Escape) {
+                        confirmDialog.close();
+                        pendingConfirmation = ConfirmKind::Closed;
+                    }
+                }
+                if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
+                    if (mouse->button == sf::Mouse::Button::Left) {
+                        const auto result = confirmDialog.handleClick(
+                            window.mapPixelToCoords(mouse->position),
+                            window.getView().getCenter());
+                        if (result == ConfirmResult::Confirmed) {
+                            if (pendingConfirmation == ConfirmKind::Reset) {
+                                game.reset();
+                            } else if (pendingConfirmation == ConfirmKind::Resign) {
+                                game.resign();
+                            }
+                        }
+                        if (result != ConfirmResult::None) {
+                            pendingConfirmation = ConfirmKind::Closed;
+                        }
+                    }
+                }
                 continue;
             }
             if (screen == Screen::Playing &&
@@ -188,11 +219,13 @@ int main() {
                         }
 
                         else if (gamePageButton.isResignButtonClick(pos)) {
-                            game.resign();
+                            pendingConfirmation = ConfirmKind::Resign;
+                            confirmDialog.open(pendingConfirmation);
                         }
 
                         else if (gamePageButton.isResetButtonClick(pos)) {
-                            game.reset();
+                            pendingConfirmation = ConfirmKind::Reset;
+                            confirmDialog.open(pendingConfirmation);
                         }
 
                         else {
@@ -212,11 +245,12 @@ int main() {
         }
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
-            if (!saveSlotDialog.isOpen()) {
+            if (!saveSlotDialog.isOpen() && !confirmDialog.isOpen()) {
                 ui.drawHoverStone(window);
             }
         }
         saveSlotDialog.draw(window, font);
+        confirmDialog.draw(window, font);
         window.display();
     }
 

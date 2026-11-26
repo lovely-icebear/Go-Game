@@ -56,6 +56,30 @@ void BoardUI::draw(sf::RenderWindow& window) const {
         window.draw(horizontal);
     }
 
+    // Row and column labels
+    auto drawLabel = [&](const std::string& value, sf::Vector2f position) {
+        sf::Text label(font, value, 18);
+        label.setFillColor(sf::Color::White);
+        const auto bounds = label.getLocalBounds();
+        label.setOrigin({
+            bounds.position.x + bounds.size.x / 2.f,
+            bounds.position.y + bounds.size.y / 2.f
+        });
+        label.setPosition(position);
+        window.draw(label);
+    };
+
+    for (int i = 0; i < n; ++i) {
+        drawLabel(
+            std::string(1, static_cast<char>('A' + i)),
+            {X + PADDING + i * step, Y - 16.f}
+        );
+        drawLabel(
+            std::to_string(i + 1),
+            {X - 16.f, Y + PADDING + i * step}
+        );
+    }
+
     // Stones
     for (int i = 0; i < n; i++) {
         for (int j = 0; j < n; j++) {
