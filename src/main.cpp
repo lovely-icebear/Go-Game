@@ -1,6 +1,7 @@
 #include <iostream>
 using namespace std;
 
+#include "constants.h"
 #include "board.h"
 #include "boardUI.h"
 #include "screenState.h"
@@ -19,7 +20,7 @@ int main() {
         "Go Game"
     );
 
-    window.setFramerateLimit(60);
+    window.setFramerateLimit(FrameRate);
 
     sf::Font font;
     if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
@@ -41,7 +42,10 @@ int main() {
 
     while (window.isOpen()) {
         bool blockInputThisFrame = false;
-
+        if (screen == Screen::Playing) {
+            game.captureNotification.updateRemainTime();
+            game.captureNotification.updateNotice(game.getBoard());
+        }
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
             !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black

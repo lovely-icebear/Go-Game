@@ -2,6 +2,7 @@
 #include "board.h"
 #include "AI.h"
 #include <stack>
+#include "constants.h"
 
 enum class PlayerType {
     Human,
@@ -17,6 +18,23 @@ enum class AIDifficulty {
 struct PlayerConfig {
     PlayerType type = PlayerType::Human;
     AIDifficulty difficulty = AIDifficulty::Easy;
+};
+
+struct CaptureNotification {
+public:
+    int remainTime;
+    int blackCaptured;
+    int whiteCaptured;
+    bool type = 0;
+    int captured = 0;
+
+    CaptureNotification();
+    void updateNotice(const Board & board);
+    void updateRemainTime();
+    std::pair<int,int> getNotice();
+
+private: 
+    int T = 3;
 };
 
 class Game {
@@ -39,6 +57,7 @@ public:
     const Board& getBoard() const;
     MoveResult lastMoveState = MoveResult::Success;
     int noticeRemainTime = 0;
+    CaptureNotification captureNotification;
 
 private:
     static constexpr int noticeTime = 3;

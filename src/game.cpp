@@ -1,9 +1,9 @@
 #include "game.h"
 #include "AI.h"
 #include <fstream>     
-#include <cstdio>      
+#include <cstdio>  
 
-Game::Game(int boardSize) : boardSize(boardSize), board(boardSize), currentMove(0) {}   
+Game::Game(int boardSize) : boardSize(boardSize), board(boardSize), currentMove(0), captureNotification() {}   
 
 void Game::record(int r, int c) {
     move.resize(currentMove);
@@ -256,3 +256,38 @@ void Game::reset() {
 }
  
 const Board& Game::getBoard() const { return board; }
+
+CaptureNotification::CaptureNotification() {
+    remainTime = 0;
+    blackCaptured = 0;
+    whiteCaptured = 0;
+    type = 0;
+    captured = 0;
+}
+
+void CaptureNotification::updateNotice(const Board & board) {
+    if (blackCaptured < board.blackCaptured) {
+        type = 1;
+        captured = board.blackCaptured - blackCaptured;
+        remainTime = T * FrameRate;
+    } else if (whiteCaptured < board.whiteCaptured) {
+        type = 0;
+        captured = board.whiteCaptured - whiteCaptured;
+        remainTime = T * FrameRate;
+    }
+    blackCaptured = board.blackCaptured;
+    whiteCaptured = board.whiteCaptured;
+}
+
+void CaptureNotification::updateRemainTime() {
+    if (remainTime > 0) {
+        remainTime--;
+    }
+}
+
+std::pair<int,int> CaptureNotification::getNotice() {
+    if (remainTime > 0) {
+        return std::make_pair(type, captured);
+    }
+    return std::make_pair(-1, 0);
+}
