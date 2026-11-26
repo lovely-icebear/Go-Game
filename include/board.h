@@ -46,10 +46,10 @@ public:
     void pass();
     int isGameOver() const;
     int getPass() const;
-    std::vector<std::pair<int, int>> getGroup(int r, int c) const;
-    int countLiberties(const std::vector<std::pair<int, int>> &group) const;
+    std::vector<Cell> getGroup(int r, int c) const;
+    int countLiberties(const std::vector<Cell> &group) const;
 private:
-    int size, KO_row, KO_col, passCount, winner;
+    int size, KO_row, KO_col, passCount, winner, blackCaptured, whiteCaptured;
     bool gameOver;
     Turn turn;
     Cell lastMove{-1, -1};

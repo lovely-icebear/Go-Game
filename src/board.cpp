@@ -5,7 +5,7 @@ Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black),
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};
-const double KOMI = 6.5;
+const double KOMI = 7.5;
 
 int Board::getSize() const {
     return size;
@@ -24,8 +24,8 @@ bool Board::isOccupied(int r, int c) const {
     return false;
 }
 
-std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const {
-    std::vector<std::pair<int,int>> group;
+std::vector<Cell> Board::getGroup(int r, int c) const {
+    std::vector<Cell> group;
     if (!inBounds(r, c)) return group;
 
     Piece color = grid[r][c];
@@ -35,7 +35,7 @@ std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const {
     visited[r][c] = true;
 
     for (int i = 0; i < (int)group.size(); i++) {      
-        int r = group[i].first, c = group[i].second;
+        int r = group[i].row, c = group[i].col;
         for (int d = 0; d < MAX_DIRECTION; d++) {
             int nr = r + dx[d], nc = c + dy[d];
             if (inBounds(nr, nc) && !visited[nr][nc] && grid[nr][nc] == color) {
@@ -47,12 +47,12 @@ std::vector<std::pair<int,int>> Board::getGroup(int r, int c) const {
     return group;
 }
 
-int Board::countLiberties(const std::vector<std::pair<int,int>>& group) const { // return liberities of a group (component)
+int Board::countLiberties(const std::vector<Cell>& group) const { // return liberities of a group (component)
     std::vector<std::vector<bool>> counted(size, std::vector<bool>(size, false));
     int liberties = 0;
     for (auto& p : group) {
         for (int d = 0; d < MAX_DIRECTION; d++) {
-            int nr = p.first + dx[d], nc = p.second + dy[d];
+            int nr = p.row + dx[d], nc = p.col + dy[d];
             if (inBounds(nr, nc) && grid[nr][nc] == Piece::Empty && !counted[nr][nc]) {
                 counted[nr][nc] = true;
                 liberties++;
@@ -78,9 +78,9 @@ void Board::makeMove(int r, int c) {
         if (inBounds(nr, nc) && grid[nr][nc] == enemy) {
             auto group = getGroup(nr, nc);
             if (countLiberties(group) == 0) {
-                last_cap_row = group[0].first;
-                last_cap_col = group[0].second;
-                for (auto& p : group) grid[p.first][p.second] = Piece::Empty;
+                last_cap_row = group[0].row;
+                last_cap_col = group[0].col;
+                for (auto& p : group) grid[p.row][p.col] = Piece::Empty;
                 capturedCount += group.size();
             }
         }
@@ -89,6 +89,8 @@ void Board::makeMove(int r, int c) {
     KO_row = KO_col = -1;
     if (capturedCount == 1 && countLiberties(getGroup(r, c)) == 1 && getGroup(r, c).size() == 1) 
         KO_row = last_cap_row, KO_col = last_cap_col;
+    if (turn == Turn::Black) blackCaptured += capturedCount;
+    else whiteCaptured += capturedCount;
     turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
 }
 
