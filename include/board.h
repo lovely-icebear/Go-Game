@@ -48,8 +48,9 @@ public:
     int getPass() const;
     std::vector<Cell> getGroup(int r, int c) const;
     int countLiberties(const std::vector<Cell> &group) const;
+    int  blackCaptured, whiteCaptured;
 private:
-    int size, KO_row, KO_col, passCount, winner, blackCaptured, whiteCaptured;
+    int size, KO_row, KO_col, passCount, winner;
     bool gameOver;
     Turn turn;
     Cell lastMove{-1, -1};

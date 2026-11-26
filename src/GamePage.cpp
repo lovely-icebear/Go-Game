@@ -61,6 +61,19 @@ void drawPlaying(
         );
         ui.game.noticeRemainTime--;
     }
+
+    if (ui.game.captureNotification.getNotice().first != -1) {
+        auto noticeType = ui.game.captureNotification.getNotice();
+        std::string notice = (noticeType.first == 1 ? "Black" : "White") + std::string(" captured : ") + std::to_string(noticeType.second);
+        drawText(
+            window, font,
+            notice,
+            24,
+            {gamePageButton.getCurrentPlayerNamePosition().x, gamePageButton.getCurrentPlayerNamePosition().y - 35.f}
+        );
+        ui.game.captureNotification.updateRemainTime();
+    }
+
     drawButton(
         window, font,
         gamePageButton.getSaveGameButton(),
