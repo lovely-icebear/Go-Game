@@ -4,6 +4,24 @@ BoardUI::BoardUI(Game& g) : game(g) {
     if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
         throw std::runtime_error("Cannot load font");
     }
+    if (!boardTexture.loadFromFile("assets/boards/kaya-wood.png")) {
+        throw std::runtime_error("Cannot load board texture");
+    }
+    boardTexture.setSmooth(true);
+
+    // Load the stone regions without the transparent image margins.
+    if (!blackStoneTexture.loadFromFile(
+            "assets/stones/black.png", false,
+            sf::IntRect{{120, 123}, {1005, 1017}})) {
+        throw std::runtime_error("Cannot load black stone texture");
+    }
+    if (!whiteStoneTexture.loadFromFile(
+            "assets/stones/white.png", false,
+            sf::IntRect{{128, 140}, {982, 1000}})) {
+        throw std::runtime_error("Cannot load white stone texture");
+    }
+    blackStoneTexture.setSmooth(true);
+    whiteStoneTexture.setSmooth(true);
 }
 
 void BoardUI::draw(sf::RenderWindow& window) const {
@@ -23,7 +41,7 @@ void BoardUI::draw(sf::RenderWindow& window) const {
     );
 
     background.setPosition({X, Y});
-    background.setFillColor(sf::Color(222, 184, 135));
+    background.setTexture(&boardTexture);
     window.draw(background);
 
     // Grid
@@ -88,7 +106,7 @@ void BoardUI::draw(sf::RenderWindow& window) const {
             if (type == Piece::Empty) continue;
             if (type != Piece::Black && type != Piece::White) continue;
 
-            sf::CircleShape stone(radius);
+            sf::CircleShape stone(radius, 64);
             stone.setOrigin({radius, radius});
 
             stone.setPosition({
@@ -96,13 +114,9 @@ void BoardUI::draw(sf::RenderWindow& window) const {
                 Y + PADDING + (i) * step
             });
 
-            if (type == Piece::White) {
-                stone.setFillColor(sf::Color::White);
-                stone.setOutlineColor(sf::Color::Black);
-                stone.setOutlineThickness(1.f);
-            } else {
-                stone.setFillColor(sf::Color::Black);
-            }
+            stone.setTexture(type == Piece::Black
+                ? &blackStoneTexture
+                : &whiteStoneTexture);
 
             window.draw(stone);
         }
@@ -174,17 +188,13 @@ void BoardUI::drawHoverStone(sf::RenderWindow& window) const {
 
     if (board.checkMove(r, c) != MoveResult::Success) return;
 
-    sf::CircleShape stone(radius);
+    sf::CircleShape stone(radius, 64);
     stone.setOrigin({radius, radius});
     stone.setPosition(center);
-    stone.setFillColor(isBlack
-        ? sf::Color(0, 0, 0, 128)
-        : sf::Color(255, 255, 255, 128));
-
-    if (!isBlack) {
-        stone.setOutlineColor(sf::Color(0, 0, 0, 128));
-        stone.setOutlineThickness(1.f);
-    }
+    stone.setTexture(isBlack
+        ? &blackStoneTexture
+        : &whiteStoneTexture);
+    stone.setFillColor(sf::Color(255, 255, 255, 128));
 
     window.draw(stone);
 }
