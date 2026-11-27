@@ -22,6 +22,26 @@ int main() {
 
     window.setFramerateLimit(FrameRate);
 
+    sf::Texture backgroundTexture;
+    if (!backgroundTexture.loadFromFile("assets/backgrounds/moss-mountains.png")) {
+        std::cerr << "Cannot load background texture\n";
+        return 1;
+    }
+
+    backgroundTexture.setSmooth(true);
+
+    sf::Sprite backgroundSprite(backgroundTexture);
+
+    const auto textureSize = backgroundTexture.getSize();
+    const auto windowSize = window.getSize();  
+
+    backgroundSprite.setScale(
+        sf::Vector2f{
+            static_cast<float>(windowSize.x) / textureSize.x,
+            static_cast<float>(windowSize.y) / textureSize.y
+        }
+    );
+
     sf::Font font;
     if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
         std::cerr << "Cannot load font\n";
@@ -240,7 +260,8 @@ int main() {
             }
             
         }
-        window.clear(sf::Color(100, 150, 100));
+        window.clear();
+        window.draw(backgroundSprite);
         if (screen == Screen::Home) {
             drawHome(window, font, homeButton);
         }
