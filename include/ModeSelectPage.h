@@ -48,11 +48,11 @@ private:
     };
 
     sf::FloatRect backButton1{
-        {490.f, 550.f}, {300.f, 60.f}
+        {24.f, 24.f}, {60.f, 40.f}
     };
 
     sf::FloatRect backButton2{
-        {490.f, 550.f}, {300.f, 60.f}
+        {24.f, 24.f}, {60.f, 40.f}
     };
 
 public:

@@ -1,4 +1,6 @@
 #include "screenState.h"
+#include <algorithm>
+#include <stdexcept>
 
 void drawText(
     sf::RenderWindow& window,
@@ -27,13 +29,25 @@ void drawButton(
     const std::string& label,
     bool selected
 ) {
+    static const sf::Texture texture = [] {
+        sf::Texture result;
+        if (!result.loadFromFile(
+                "assets/ui/button-walnut.png", false,
+                sf::IntRect{{90, 160}, {1592, 595}})) {
+            throw std::runtime_error("Cannot load button texture");
+        }
+        result.setSmooth(true);
+        return result;
+    }();
+
     sf::RectangleShape button(bounds.size);
     button.setPosition(bounds.position);
+    button.setTexture(&texture);
 
     if (selected) {
-        button.setFillColor(sf::Color(160, 120, 60));
+        button.setFillColor(sf::Color(255, 225, 180));
     } else {
-        button.setFillColor(sf::Color(60, 70, 60));
+        button.setFillColor(sf::Color::White);
     }
 
     window.draw(button);
@@ -45,4 +59,23 @@ void drawButton(
         24,
         bounds.getCenter()
     );
+}
+
+void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds) {
+    static const sf::Texture texture = [] {
+        sf::Texture result;
+        if (!result.loadFromFile("assets/ui/button-back-wood-stylized.png")) {
+            throw std::runtime_error("Cannot load back button texture");
+        }
+        result.setSmooth(true);
+        return result;
+    }();
+
+    sf::Sprite arrow(texture);
+    const auto size = texture.getSize();
+    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
+    arrow.setScale({scale, scale});
+    arrow.setOrigin({size.x / 2.f, size.y / 2.f});
+    arrow.setPosition(bounds.getCenter());
+    window.draw(arrow);
 }

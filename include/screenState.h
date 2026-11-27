@@ -25,3 +25,5 @@ void drawButton(
     const std::string& label,
     bool selected = false
 ) ;
+
+void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds);

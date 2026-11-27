@@ -12,7 +12,7 @@ private:
     };
 
     sf::FloatRect backButton{
-        {680.f, 600.f}, {220.f, 60.f}
+        {24.f, 24.f}, {60.f, 40.f}
     };
     
     sf::FloatRect undoButton{
