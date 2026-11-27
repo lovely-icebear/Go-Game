@@ -1,7 +1,7 @@
 #include "board.h"
 
 Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black),
-      grid(s, std::vector<Piece>(s, Piece::Empty)), winner(-1), passCount(0), gameOver(false) {}
+      grid(s, std::vector<Piece>(s, Piece::Empty)), winner(-1), passCount(0), blackCaptured(0), whiteCaptured(0), gameOver(false) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};

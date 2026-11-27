@@ -64,7 +64,7 @@ void drawPlaying(
 
     if (ui.game.captureNotification.getNotice().first != -1) {
         auto noticeType = ui.game.captureNotification.getNotice();
-        std::string notice = (noticeType.first == 1 ? "Black" : "White") + std::string(" captured : ") + std::to_string(noticeType.second);
+        std::string notice = (noticeType.first == 1 ? "Black" : "White") + std::string(" captures ") + std::to_string(noticeType.second) + std::string(noticeType.second == 1 ? " stone!" : " stones!"); 
         drawText(
             window, font,
             notice,
