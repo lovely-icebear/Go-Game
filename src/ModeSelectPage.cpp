@@ -73,12 +73,7 @@ void drawModeSelect(
         );
     }
 
-    drawButton(
-        window,
-        font,
-        modeSelectButton.getBackButton(),
-        "BACK"
-    );
+    drawBackButton(window, modeSelectButton.getBackButton());
 
     drawButton(
         window,

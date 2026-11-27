@@ -15,11 +15,7 @@ void drawPlaying(
         "PASS"
     );
 
-    drawButton(
-        window, font,
-        gamePageButton.getBackButton(),
-        "BACK"
-    );
+    drawBackButton(window, gamePageButton.getBackButton());
     
     drawButton(
         window, font,
