@@ -1,6 +1,4 @@
 #include "boardUI.h"
-#include <iostream>
-
 
 BoardUI::BoardUI(Game& g) : game(g) {
     if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
@@ -25,7 +23,6 @@ BoardUI::BoardUI(Game& g) : game(g) {
     blackStoneTexture.setSmooth(true);
     whiteStoneTexture.setSmooth(true);
 }
-
 
 void BoardUI::draw(sf::RenderWindow& window) const {
     int n = game.getBoard().getSize();

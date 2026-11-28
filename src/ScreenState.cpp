@@ -79,3 +79,45 @@ void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds) {
     arrow.setPosition(bounds.getCenter());
     window.draw(arrow);
 }
+
+void drawUndoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled) {
+    sf::Texture texture;
+    if (!enabled) {
+        if (!texture.loadFromFile("assets/ui/UndoButtonDisabled.png")) {
+            throw std::runtime_error("Cannot load undo button texture");
+        }
+    } else {
+        if (!texture.loadFromFile("assets/ui/UndoButton.png")) {
+            throw std::runtime_error("Cannot load undo button texture");
+        }
+    }
+
+    sf::Sprite arrow(texture);
+    const auto size = texture.getSize();
+    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
+    arrow.setScale({scale, scale});
+    arrow.setOrigin({size.x / 2.f, size.y / 2.f});
+    arrow.setPosition(bounds.getCenter());
+    window.draw(arrow);
+}
+
+void drawRedoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled) {
+    sf::Texture texture;
+    if (!enabled) {
+        if (!texture.loadFromFile("assets/ui/RedoButtonDisabled.png")) {
+            throw std::runtime_error("Cannot load redo button texture");
+        }
+    } else {
+        if (!texture.loadFromFile("assets/ui/RedoButton.png")) {
+            throw std::runtime_error("Cannot load redo button texture");
+        }
+    }
+
+    sf::Sprite arrow(texture);
+    const auto size = texture.getSize();
+    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
+    arrow.setScale({scale, scale});
+    arrow.setOrigin({size.x / 2.f, size.y / 2.f});
+    arrow.setPosition(bounds.getCenter());
+    window.draw(arrow);
+}

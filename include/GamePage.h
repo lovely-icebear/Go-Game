@@ -11,28 +11,28 @@ private:
         {680.f, 150.f}, {220.f, 60.f}
     };
 
+        sf::FloatRect resignButton{
+        {680.f, 225.f}, {220.f, 60.f}
+    };
+
+    sf::FloatRect resetButton{
+        {680.f, 300.f}, {220.f, 60.f}
+    };
+
+    sf::FloatRect saveGameButton{
+        {680.f, 375.f}, {220.f, 60.f}
+    };
+
     sf::FloatRect backButton{
         {24.f, 24.f}, {60.f, 40.f}
     };
     
     sf::FloatRect undoButton{
-        {680.f, 225.f}, {220.f, 60.f}
+        {300.f, 630.f}, {80.f, 80.f}
     };
 
     sf::FloatRect redoButton{
-        {680.f, 300.f}, {220.f, 60.f}
-    };
-
-    sf::FloatRect resignButton{
-        {680.f, 375.f}, {220.f, 60.f}
-    };
-
-    sf::FloatRect resetButton{
-        {680.f, 450.f}, {220.f, 60.f}
-    };
-
-    sf::FloatRect saveGameButton{
-        {680.f, 525.f}, {220.f, 60.f}
+        {380.f, 630.f}, {80.f, 80.f}
     };
 
     sf::Vector2f currentPlayerNamePos {

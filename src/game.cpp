@@ -291,3 +291,11 @@ std::pair<int,int> CaptureNotification::getNotice() {
     }
     return std::make_pair(-1, 0);
 }
+
+bool Game::canUndo() {
+    return !undoStack.empty();
+}
+
+bool Game::canRedo() {
+    return !redoStack.empty();
+}

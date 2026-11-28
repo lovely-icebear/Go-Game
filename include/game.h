@@ -54,6 +54,8 @@ public:
     void resign();
     bool saveToFile(const std::string &path); // save
     bool loadFromFile(const std::string &path); // load
+    bool canUndo();
+    bool canRedo();
     const Board& getBoard() const;
     MoveResult lastMoveState = MoveResult::Success;
     int noticeRemainTime = 0;

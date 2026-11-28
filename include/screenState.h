@@ -27,3 +27,5 @@ void drawButton(
 ) ;
 
 void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds);
+void drawUndoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled);
+void drawRedoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled);
