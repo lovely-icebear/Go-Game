@@ -46,6 +46,8 @@ public:
     void pass();
     int isGameOver() const;
     int getPass() const;
+    int getTerritory(Piece playerPiece) const;
+    int getPiece(Piece playerPiece) const;
     std::vector<Cell> getGroup(int r, int c) const;
     int countLiberties(const std::vector<Cell> &group) const;
     int  blackCaptured, whiteCaptured;
