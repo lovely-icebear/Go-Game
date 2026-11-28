@@ -104,12 +104,14 @@ MoveResult Board::checkMove(int r, int c) const {
     return MoveResult::Success;
 }
 
-
-double Board::getScore(Player player) const {
-    Piece playerPiece = (player == Player::A ? Piece::Black : Piece::White);
+int Board::getPiece(Piece playerPiece) const {
     int countPiece = 0;
     for(int i = 0; i < size; i++) for(int j = 0; j < size; j++)
         if (at(i, j) == playerPiece) countPiece += 1;
+    return countPiece;
+}
+
+int Board::getTerritory(Piece playerPiece) const {
     int countTerritory = 0;
     std::vector<std::vector<bool>> visited(size, std::vector<bool>(size, false));
     for(int i = 0; i < size; i++) for(int j = 0; j < size; j++) if (at(i, j) == Piece::Empty && !visited[i][j]) {
@@ -128,7 +130,13 @@ double Board::getScore(Player player) const {
         if (adjacentWhite && !adjacentBlack && playerPiece == Piece::White) countTerritory += group.size(); 
         if (adjacentBlack && !adjacentWhite && playerPiece == Piece::Black) countTerritory += group.size(); 
     }
-    return countPiece + countTerritory + (playerPiece == Piece::White ? KOMI : 0);
+    return countTerritory;
+}
+
+
+double Board::getScore(Player player) const {
+    Piece playerPiece = (player == Player::A ? Piece::Black : Piece::White);
+    return getPiece(playerPiece) + getTerritory(playerPiece) + (playerPiece == Piece::White ? KOMI : 0);
 }
 
 Turn Board::getTurn() const {
