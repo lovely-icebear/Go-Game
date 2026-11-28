@@ -1,4 +1,6 @@
 #include "boardUI.h"
+#include <iostream>
+
 
 BoardUI::BoardUI(Game& g) : game(g) {
     if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
@@ -23,6 +25,7 @@ BoardUI::BoardUI(Game& g) : game(g) {
     blackStoneTexture.setSmooth(true);
     whiteStoneTexture.setSmooth(true);
 }
+
 
 void BoardUI::draw(sf::RenderWindow& window) const {
     int n = game.getBoard().getSize();
@@ -96,6 +99,67 @@ void BoardUI::draw(sf::RenderWindow& window) const {
             std::to_string(i + 1),
             {X - 16.f, Y + PADDING + i * step}
         );
+    }
+
+    // Hoshi points
+    const int r = 4.f;
+    if (n == 9) {
+        for (int i = 2; i <= 6; i += 4) {
+            for (int j = 2; j <= 6; j += 4) {
+                sf::CircleShape hoshi(r);
+                hoshi.setOrigin({r, r});
+                hoshi.setPosition({
+                    X + PADDING + j * step,
+                    Y + PADDING + i * step
+                });
+                hoshi.setFillColor(sf::Color::Black);
+                window.draw(hoshi);
+            }
+        }
+        sf::CircleShape hoshi(r);
+        hoshi.setOrigin({r, r});
+        hoshi.setPosition({
+            X + PADDING + 4 * step,
+            Y + PADDING + 4 * step
+        });
+        hoshi.setFillColor(sf::Color::Black);
+        window.draw(hoshi);
+    }
+    else if (n == 13) {
+        for (int i = 3; i <= 9; i += 6) {
+            for (int j = 3; j <= 9; j += 6) {
+                sf::CircleShape hoshi(r);
+                hoshi.setOrigin({r, r});
+                hoshi.setPosition({
+                    X + PADDING + j * step,
+                    Y + PADDING + i * step
+                });
+                hoshi.setFillColor(sf::Color::Black);
+                window.draw(hoshi);
+            }
+        }
+        sf::CircleShape hoshi(r);
+        hoshi.setOrigin({r, r});
+        hoshi.setPosition({
+            X + PADDING + 6 * step,
+            Y + PADDING + 6 * step
+        });
+        hoshi.setFillColor(sf::Color::Black);
+        window.draw(hoshi);
+    }
+    else if (n == 19) {
+        for (int i = 3; i <= 15; i += 6) {
+            for (int j = 3; j <= 15; j += 6) {
+                sf::CircleShape hoshi(r);
+                hoshi.setOrigin({r, r});
+                hoshi.setPosition({
+                    X + PADDING + j * step,
+                    Y + PADDING + i * step
+                });
+                hoshi.setFillColor(sf::Color::Black);
+                window.draw(hoshi);
+            }
+        }
     }
 
     // Stones
@@ -231,42 +295,3 @@ MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pix
     // Execute move
     return game.play(r, c);
 }
-
-// void BoardUI::drawScore(sf::RenderWindow& window) const {
-//     float panelX = X + BOARD_SIZE + 20.f;
-//     float panelY = Y;
-
-//     // Background
-//     sf::RectangleShape panel({230.f, 150.f});
-//     panel.setPosition({panelX, panelY});
-//     panel.setFillColor(sf::Color(48, 56, 70));
-//     window.draw(panel);
-
-//     // Title
-//     sf::Text title(font, "SCORE", 26);
-//     title.setPosition({panelX + 20.f, panelY + 10.f});
-//     title.setFillColor(sf::Color::White);
-//     window.draw(title);
-
-//     // Player A
-//     sf::Text scoreA(
-//         font,
-//         "Player A: " + std::to_string(game.getBoard().getScore(Player::A)),
-//         22
-//     );
-
-//     scoreA.setPosition({panelX + 20.f, panelY + 55.f});
-//     scoreA.setFillColor(sf::Color::White);
-//     window.draw(scoreA);
-
-//     // Player B
-//     sf::Text scoreB(
-//         font,
-//         "Player B: " + std::to_string(game.getBoard().getScore(Player::B)),
-//         22
-//     );
-
-//     scoreB.setPosition({panelX + 20.f, panelY + 100.f});
-//     scoreB.setFillColor(sf::Color::White);
-//     window.draw(scoreB);
-// }
