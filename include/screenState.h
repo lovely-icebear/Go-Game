@@ -26,6 +26,8 @@ void drawButton(
     bool selected = false
 ) ;
 
+void drawIconButton(sf::RenderWindow& window, sf::FloatRect bounds,
+                    const sf::Texture& texture);
 void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds);
 void drawUndoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled);
 void drawRedoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled);

@@ -8,6 +8,17 @@
 
 namespace {
 
+constexpr float playerPanelHeight = 134.f;
+
+sf::Texture loadActionButtonTexture(const char* path) {
+    sf::Texture texture;
+    if (!texture.loadFromFile(path)) {
+        throw std::runtime_error(std::string("Cannot load game button texture: ") + path);
+    }
+    texture.setSmooth(true);
+    return texture;
+}
+
 std::string formatScore(double value) {
     std::ostringstream stream;
     stream.imbue(std::locale::classic());
@@ -62,11 +73,10 @@ void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
     static const sf::Texture blackStone = loadPlayerStone(true);
     static const sf::Texture whiteStone = loadPlayerStone(false);
     constexpr float width = 344.f;
-    constexpr float height = 134.f;
     const sf::Color cream(255, 239, 203);
     const sf::Color brown(65, 31, 10);
 
-    sf::RectangleShape panel({width, height});
+    sf::RectangleShape panel({width, playerPanelHeight});
     panel.setPosition(position);
     panel.setTexture(&panelTexture);
     window.draw(panel);
@@ -123,41 +133,26 @@ void drawPlaying(
     const sf::Font& font,
     GamePageButton& gamePageButton
 ) {
+    static const sf::Texture passTexture = loadActionButtonTexture("assets/ui/PassButton.png");
+    static const sf::Texture resignTexture = loadActionButtonTexture("assets/ui/ResignButton.png");
+    static const sf::Texture resetTexture = loadActionButtonTexture("assets/ui/ResetButton.png");
+    static const sf::Texture saveTexture = loadActionButtonTexture("assets/ui/SaveButton.png");
+
     ui.draw(window);
 
-    drawPlayerPanel(window, font, ui.game, Player::A, {916.f, 150.f});
-    drawPlayerPanel(window, font, ui.game, Player::B, {916.f, 330.f});
-
-    drawButton(
-        window, font,
-        gamePageButton.getPassButton(),
-        "PASS"
-    );
+    const sf::Vector2f firstPanelPosition{700.f, 75.f};
+    constexpr float panelGap = 20.f;
+    drawPlayerPanel(window, font, ui.game, Player::A, firstPanelPosition);
+    drawPlayerPanel(window, font, ui.game, Player::B,
+                    firstPanelPosition + sf::Vector2f{0.f, playerPanelHeight + panelGap});
 
     drawBackButton(window, gamePageButton.getBackButton());
-    
+    drawIconButton(window, gamePageButton.getPassButton(), passTexture);
     drawUndoButton(window, gamePageButton.getUndoButton(), ui.game.canUndo());
-
     drawRedoButton(window, gamePageButton.getRedoButton(), ui.game.canRedo());
-
-    drawButton(
-        window, font,
-        gamePageButton.getResignButton(),
-        "RESIGN"
-    );
-
-    drawButton(
-        window, font,
-        gamePageButton.getResetButton(),
-        "RESET"
-    );
-
-    drawText(
-        window, font,
-        gamePageButton.getCurrentPlayerName(ui),
-        24,
-        gamePageButton.getCurrentPlayerNamePosition()
-    );
+    drawIconButton(window, gamePageButton.getResignButton(), resignTexture);
+    drawIconButton(window, gamePageButton.getResetButton(), resetTexture);
+    drawIconButton(window, gamePageButton.getSaveGameButton(), saveTexture);
 
     if (ui.game.noticeRemainTime > 0) {
         drawText (
@@ -181,11 +176,6 @@ void drawPlaying(
         ui.game.captureNotification.updateRemainTime();
     }
 
-    drawButton(
-        window, font,
-        gamePageButton.getSaveGameButton(),
-        "Save Game"
-    );
     drawGameResultPanel(window, font, ui.game.getBoard(), gamePageButton);
 }
 

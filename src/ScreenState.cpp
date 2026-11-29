@@ -61,23 +61,28 @@ void drawButton(
     );
 }
 
+void drawIconButton(sf::RenderWindow& window, sf::FloatRect bounds,
+                    const sf::Texture& texture) {
+    sf::Sprite icon(texture);
+    const auto size = texture.getSize();
+    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
+    icon.setScale({scale, scale});
+    icon.setOrigin({size.x / 2.f, size.y / 2.f});
+    icon.setPosition(bounds.getCenter());
+    window.draw(icon);
+}
+
 void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds) {
     static const sf::Texture texture = [] {
         sf::Texture result;
-        if (!result.loadFromFile("assets/ui/button-back-wood-stylized.png")) {
+        if (!result.loadFromFile("assets/ui/BackButton.png")) {
             throw std::runtime_error("Cannot load back button texture");
         }
         result.setSmooth(true);
         return result;
     }();
 
-    sf::Sprite arrow(texture);
-    const auto size = texture.getSize();
-    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
-    arrow.setScale({scale, scale});
-    arrow.setOrigin({size.x / 2.f, size.y / 2.f});
-    arrow.setPosition(bounds.getCenter());
-    window.draw(arrow);
+    drawIconButton(window, bounds, texture);
 }
 
 void drawUndoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled) {
@@ -92,13 +97,7 @@ void drawUndoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled
         }
     }
 
-    sf::Sprite arrow(texture);
-    const auto size = texture.getSize();
-    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
-    arrow.setScale({scale, scale});
-    arrow.setOrigin({size.x / 2.f, size.y / 2.f});
-    arrow.setPosition(bounds.getCenter());
-    window.draw(arrow);
+    drawIconButton(window, bounds, texture);
 }
 
 void drawRedoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled) {
@@ -113,11 +112,5 @@ void drawRedoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled
         }
     }
 
-    sf::Sprite arrow(texture);
-    const auto size = texture.getSize();
-    const float scale = std::min(bounds.size.x / size.x, bounds.size.y / size.y);
-    arrow.setScale({scale, scale});
-    arrow.setOrigin({size.x / 2.f, size.y / 2.f});
-    arrow.setPosition(bounds.getCenter());
-    window.draw(arrow);
+    drawIconButton(window, bounds, texture);
 }
