@@ -8,31 +8,31 @@ class GamePageButton {
 
 private:
     sf::FloatRect passButton{
-        {680.f, 150.f}, {220.f, 60.f}
+        {165.f, 627.5f}, {65.f, 65.f}
     };
 
-        sf::FloatRect resignButton{
-        {680.f, 225.f}, {220.f, 60.f}
+    sf::FloatRect undoButton{
+        {238.f, 627.5f}, {65.f, 65.f}
+    };
+
+    sf::FloatRect redoButton{
+        {311.f, 627.5f}, {65.f, 65.f}
+    };
+
+    sf::FloatRect resignButton{
+        {384.f, 627.5f}, {65.f, 65.f}
     };
 
     sf::FloatRect resetButton{
-        {680.f, 300.f}, {220.f, 60.f}
+        {457.f, 627.5f}, {65.f, 65.f}
     };
 
     sf::FloatRect saveGameButton{
-        {680.f, 375.f}, {220.f, 60.f}
+        {530.f, 627.5f}, {65.f, 65.f}
     };
 
     sf::FloatRect backButton{
         {24.f, 24.f}, {60.f, 40.f}
-    };
-    
-    sf::FloatRect undoButton{
-        {300.f, 630.f}, {80.f, 80.f}
-    };
-
-    sf::FloatRect redoButton{
-        {380.f, 630.f}, {80.f, 80.f}
     };
 
     sf::Vector2f currentPlayerNamePos {
@@ -40,7 +40,7 @@ private:
     };
 
     sf::Vector2f lastMoveStateNamePos {
-        790.f, 125.f
+        872.f, 400.f
     };
 
 public:

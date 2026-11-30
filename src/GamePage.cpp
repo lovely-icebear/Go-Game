@@ -1,5 +1,131 @@
 #include "GamePage.h"
 #include <iostream>
+#include <array>
+#include <iomanip>
+#include <locale>
+#include <sstream>
+#include <stdexcept>
+
+namespace {
+
+constexpr float playerPanelHeight = 134.f;
+
+sf::Texture loadActionButtonTexture(const char* path) {
+    sf::Texture texture;
+    if (!texture.loadFromFile(path)) {
+        throw std::runtime_error(std::string("Cannot load game button texture: ") + path);
+    }
+    texture.setSmooth(true);
+    return texture;
+}
+
+std::string formatScore(double value) {
+    std::ostringstream stream;
+    stream.imbue(std::locale::classic());
+    stream << std::fixed << std::setprecision(1) << value;
+    return stream.str();
+}
+
+sf::Texture loadPanelTexture() {
+    sf::Texture texture;
+    // Use only the wooden frame, excluding the preview's transparent margins.
+    if (!texture.loadFromFile("assets/ui/player-score-panel.png", false,
+            sf::IntRect{{128, 188}, {1416, 554}})) {
+        throw std::runtime_error("Cannot load player score panel");
+    }
+    texture.setSmooth(true);
+    return texture;
+}
+
+sf::Texture loadPlayerStone(bool black) {
+    sf::Texture texture;
+    const auto crop = black
+        ? sf::IntRect{{120, 123}, {1005, 1017}}
+        : sf::IntRect{{128, 140}, {982, 1000}};
+    if (!texture.loadFromFile(black
+            ? "assets/stones/black.png" : "assets/stones/white.png",
+            false, crop)) {
+        throw std::runtime_error("Cannot load player panel stone");
+    }
+    texture.setSmooth(true);
+    return texture;
+}
+
+void drawPanelText(sf::RenderWindow& window, const sf::Font& font,
+                   const std::string& value, unsigned int size,
+                   sf::Vector2f position, sf::Color color,
+                   float maxWidth, bool centered = false) {
+    sf::Text text(font, value, size);
+    text.setFillColor(color);
+    const auto bounds = text.getLocalBounds();
+    const float scale = bounds.size.x > maxWidth
+        ? maxWidth / bounds.size.x : 1.f;
+    text.setScale({scale, scale});
+    text.setOrigin({bounds.position.x + (centered ? bounds.size.x / 2.f : 0.f),
+                    bounds.position.y + bounds.size.y / 2.f});
+    text.setPosition(position);
+    window.draw(text);
+}
+
+void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
+                     const Game& game, Player player, sf::Vector2f position) {
+    static const sf::Texture panelTexture = loadPanelTexture();
+    static const sf::Texture blackStone = loadPlayerStone(true);
+    static const sf::Texture whiteStone = loadPlayerStone(false);
+    constexpr float width = 344.f;
+    const sf::Color cream(255, 239, 203);
+    const sf::Color brown(65, 31, 10);
+
+    sf::RectangleShape panel({width, playerPanelHeight});
+    panel.setPosition(position);
+    panel.setTexture(&panelTexture);
+    window.draw(panel);
+
+    const bool black = player == Player::A;
+    const Board& board = game.getBoard();
+    const PlayerConfig& config = black ? game.blackPlayer : game.whitePlayer;
+    const Piece piece = black ? Piece::Black : Piece::White;
+    const bool active = board.isGameOver() < 0 &&
+        board.getTurn() == (black ? Turn::Black : Turn::White);
+
+    // Keep the icon's space reserved even when this player is not active.
+    if (active) {
+        sf::CircleShape stone(23.f, 64);
+        stone.setPosition(position + sf::Vector2f{24.f, 26.f});
+        stone.setTexture(black ? &blackStone : &whiteStone);
+        window.draw(stone);
+    }
+
+    const std::string type = config.type == PlayerType::AI ? "AI" : "Human";
+    drawPanelText(window, font, type, 15,
+                  position + sf::Vector2f{80.f, 47.f}, cream, 159.f);
+    // PlayerConfig currently has no name field; use stable display names.
+    drawPanelText(window, font, black ? "Player A" : "Player B", 20,
+                  position + sf::Vector2f{80.f, 27.f}, cream, 159.f);
+    // The third information line at y + 67 is intentionally left blank.
+
+    const double pieces = board.getPiece(piece);
+    const double territory = board.getTerritory(piece);
+    const double total = board.getScore(player);
+    // Read the komi contribution from the existing total, avoiding a second
+    // hard-coded scoring rule in the UI.
+    const double komi = total - pieces - territory;
+    const std::array<const char*, 3> labels{{"P", "T", "K"}};
+    const std::array<double, 3> values{{pieces, territory, komi}};
+    const std::array<float, 3> centers{{48.f, 124.f, 198.f}};
+    for (std::size_t i = 0; i < values.size(); ++i) {
+        drawPanelText(window, font, labels[i], 12,
+                      position + sf::Vector2f{centers[i], 96.f}, cream, 60.f, true);
+        drawPanelText(window, font, formatScore(values[i]), 15,
+                      position + sf::Vector2f{centers[i], 110.f}, cream, 60.f, true);
+    }
+    drawPanelText(window, font, "SCORE", 12,
+                  position + sf::Vector2f{282.f, 33.f}, brown, 80.f, true);
+    drawPanelText(window, font, formatScore(total), 30,
+                  position + sf::Vector2f{282.f, 74.f}, brown, 82.f, true);
+}
+
+} // namespace
 
 void drawPlaying(
     sf::RenderWindow& window,
@@ -7,38 +133,26 @@ void drawPlaying(
     const sf::Font& font,
     GamePageButton& gamePageButton
 ) {
+    static const sf::Texture passTexture = loadActionButtonTexture("assets/ui/PassButton.png");
+    static const sf::Texture resignTexture = loadActionButtonTexture("assets/ui/ResignButton.png");
+    static const sf::Texture resetTexture = loadActionButtonTexture("assets/ui/ResetButton.png");
+    static const sf::Texture saveTexture = loadActionButtonTexture("assets/ui/SaveButton.png");
+
     ui.draw(window);
 
-    drawButton(
-        window, font,
-        gamePageButton.getPassButton(),
-        "PASS"
-    );
+    const sf::Vector2f firstPanelPosition{700.f, 75.f};
+    constexpr float panelGap = 20.f;
+    drawPlayerPanel(window, font, ui.game, Player::A, firstPanelPosition);
+    drawPlayerPanel(window, font, ui.game, Player::B,
+                    firstPanelPosition + sf::Vector2f{0.f, playerPanelHeight + panelGap});
 
     drawBackButton(window, gamePageButton.getBackButton());
-    
+    drawIconButton(window, gamePageButton.getPassButton(), passTexture);
     drawUndoButton(window, gamePageButton.getUndoButton(), ui.game.canUndo());
-
     drawRedoButton(window, gamePageButton.getRedoButton(), ui.game.canRedo());
-
-    drawButton(
-        window, font,
-        gamePageButton.getResignButton(),
-        "RESIGN"
-    );
-
-    drawButton(
-        window, font,
-        gamePageButton.getResetButton(),
-        "RESET"
-    );
-
-    drawText(
-        window, font,
-        gamePageButton.getCurrentPlayerName(ui),
-        24,
-        gamePageButton.getCurrentPlayerNamePosition()
-    );
+    drawIconButton(window, gamePageButton.getResignButton(), resignTexture);
+    drawIconButton(window, gamePageButton.getResetButton(), resetTexture);
+    drawIconButton(window, gamePageButton.getSaveGameButton(), saveTexture);
 
     if (ui.game.noticeRemainTime > 0) {
         drawText (
@@ -62,11 +176,6 @@ void drawPlaying(
         ui.game.captureNotification.updateRemainTime();
     }
 
-    drawButton(
-        window, font,
-        gamePageButton.getSaveGameButton(),
-        "Save Game"
-    );
     drawGameResultPanel(window, font, ui.game.getBoard(), gamePageButton);
 }
 
