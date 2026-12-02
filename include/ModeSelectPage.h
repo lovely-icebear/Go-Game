@@ -56,6 +56,15 @@ private:
     };
 
 public:
+    ButtonState boardSizeState;
+    ButtonState twoPlayersState;
+    ButtonState aiState;
+    ButtonState loadGameState;
+    ButtonState easyAIState;
+    ButtonState mediumAIState;
+    ButtonState hardAIState;
+    ButtonState backState;
+
     // TwoPlayer Mode Button
     bool isTwoPlayersModeButtonClicked(sf::Vector2f pos) const {
         return twoPlayersModeButton.contains(pos);

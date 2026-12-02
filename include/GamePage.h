@@ -44,6 +44,17 @@ private:
     };
 
 public:
+    ButtonState backState;
+    ButtonState saveGameState;
+    ButtonState passState;
+    ButtonState undoState;
+    ButtonState redoState;
+    ButtonState resignState;
+    ButtonState resetState;
+    ButtonState playAgainState;
+    ButtonState resultModeState;
+    ButtonState resultHomeState;
+
     sf::FloatRect getPlayAgainButton(sf::Vector2f center) const {
         return {{center.x - 280.f, center.y + 65.f}, {170.f, 55.f}};
     }

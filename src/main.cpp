@@ -60,6 +60,46 @@ int main() {
     ConfirmDialog confirmDialog;
     ConfirmKind pendingConfirmation = ConfirmKind::Closed;
 
+    const auto isAITurn = [&]() {
+        if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0) return false;
+        const auto& player = game.getBoard().getTurn() == Turn::Black
+            ? game.blackPlayer : game.whitePlayer;
+        return player.type == PlayerType::AI;
+    };
+
+    const auto buttonBindings = [&](bool blocked) -> std::vector<ButtonBinding> {
+        const bool enabled = !blocked && !isAITurn() &&
+            !confirmDialog.isOpen() && !saveSlotDialog.isOpen();
+        const bool homeEnabled = enabled && screen == Screen::Home;
+        const bool modeEnabled = enabled && screen == Screen::ModeSelect;
+        const bool gameEnabled = enabled && screen == Screen::Playing &&
+            game.getBoard().isGameOver() < 0;
+        const bool resultEnabled = enabled && screen == Screen::Playing &&
+            game.getBoard().isGameOver() >= 0;
+        const auto center = window.getView().getCenter();
+        return {
+            {homeButton.getModeButton(), homeButton.modeState, homeEnabled},
+            {modeSelectButton.getBoardSizeButton(), modeSelectButton.boardSizeState, modeEnabled},
+            {modeSelectButton.getTwoPlayersModeButton(), modeSelectButton.twoPlayersState, modeEnabled && gameMode == GameMode::Null},
+            {modeSelectButton.getAIModeButton(), modeSelectButton.aiState, modeEnabled && gameMode == GameMode::Null},
+            {modeSelectButton.getLoadGameButton(), modeSelectButton.loadGameState, modeEnabled && gameMode == GameMode::Null},
+            {modeSelectButton.getEasyAIModeButton(), modeSelectButton.easyAIState, modeEnabled && gameMode == GameMode::AImode},
+            {modeSelectButton.getMediumAIModeButton(), modeSelectButton.mediumAIState, modeEnabled && gameMode == GameMode::AImode},
+            {modeSelectButton.getHardAIModeButton(), modeSelectButton.hardAIState, modeEnabled && gameMode == GameMode::AImode},
+            {modeSelectButton.getBackButton(), modeSelectButton.backState, modeEnabled},
+            {gamePageButton.getBackButton(), gamePageButton.backState, gameEnabled},
+            {gamePageButton.getSaveGameButton(), gamePageButton.saveGameState, gameEnabled},
+            {gamePageButton.getPassButton(), gamePageButton.passState, gameEnabled},
+            {gamePageButton.getUndoButton(), gamePageButton.undoState, gameEnabled && game.canUndo()},
+            {gamePageButton.getRedoButton(), gamePageButton.redoState, gameEnabled && game.canRedo()},
+            {gamePageButton.getResignButton(), gamePageButton.resignState, gameEnabled},
+            {gamePageButton.getResetButton(), gamePageButton.resetState, gameEnabled},
+            {gamePageButton.getPlayAgainButton(center), gamePageButton.playAgainState, resultEnabled},
+            {gamePageButton.getResultModeButton(center), gamePageButton.resultModeState, resultEnabled},
+            {gamePageButton.getResultHomeButton(center), gamePageButton.resultHomeState, resultEnabled}
+        };
+    };
+
     while (window.isOpen()) {
         bool blockInputThisFrame = false;
         if (screen == Screen::Playing) {
@@ -80,33 +120,6 @@ int main() {
                 window.close();
                 continue;
             }
-            if (confirmDialog.isOpen()) {
-                blockInputThisFrame = true;
-                if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
-                    if (key->code == sf::Keyboard::Key::Escape) {
-                        confirmDialog.close();
-                        pendingConfirmation = ConfirmKind::Closed;
-                    }
-                }
-                if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
-                    if (mouse->button == sf::Mouse::Button::Left) {
-                        const auto result = confirmDialog.handleClick(
-                            window.mapPixelToCoords(mouse->position),
-                            window.getView().getCenter());
-                        if (result == ConfirmResult::Confirmed) {
-                            if (pendingConfirmation == ConfirmKind::Reset) {
-                                game.reset();
-                            } else if (pendingConfirmation == ConfirmKind::Resign) {
-                                game.resign();
-                            }
-                        }
-                        if (result != ConfirmResult::None) {
-                            pendingConfirmation = ConfirmKind::Closed;
-                        }
-                    }
-                }
-                continue;
-            }
             if (screen == Screen::Playing &&
                 !saveSlotDialog.isOpen() &&
                 game.getBoard().isGameOver() < 0) {
@@ -119,27 +132,43 @@ int main() {
                 }
             }
 
+            handleButtonsEvent(*event, window, buttonBindings(blockInputThisFrame));
+
+            if (confirmDialog.isOpen()) {
+                blockInputThisFrame = true;
+                if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                    if (key->code == sf::Keyboard::Key::Escape) {
+                        confirmDialog.close();
+                        pendingConfirmation = ConfirmKind::Closed;
+                    }
+                }
+                const auto result = confirmDialog.handleEvent(*event, window);
+                if (result == ConfirmResult::Confirmed) {
+                    if (pendingConfirmation == ConfirmKind::Reset) {
+                        game.reset();
+                    } else if (pendingConfirmation == ConfirmKind::Resign) {
+                        game.resign();
+                    }
+                }
+                if (result != ConfirmResult::None) {
+                    pendingConfirmation = ConfirmKind::Closed;
+                }
+                continue;
+            }
             if (blockInputThisFrame) continue;
 
             if (saveSlotDialog.isOpen()) {
-                if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
-                    if (mouse->button == sf::Mouse::Button::Left) {
-                        const auto pos = window.mapPixelToCoords(mouse->position);
-                        if (saveSlotDialog.handleClick(pos, game)) {
-                            screen = Screen::Playing;
-                        }
-                    }
+                if (saveSlotDialog.handleEvent(*event, window, game)) {
+                    screen = Screen::Playing;
                 }
                 continue;
             }
             if (screen == Screen::Home) {
                 if (const auto* mouse =
-                        event->getIf<sf::Event::MouseButtonPressed>()) {
+                        event->getIf<sf::Event::MouseButtonReleased>()) {
 
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
-
-                        if (homeButton.isModeClicked(pos)) {
+                        if (homeButton.modeState.clicked) {
                             screen = Screen::ModeSelect;
                             gameMode = GameMode::Null;
                         }
@@ -148,46 +177,43 @@ int main() {
             }
             else if (screen == Screen::ModeSelect) {
                 if (const auto* mouse =
-                        event->getIf<sf::Event::MouseButtonPressed>()) {
+                        event->getIf<sf::Event::MouseButtonReleased>()) {
 
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        sf::Vector2f pos =
-                            window.mapPixelToCoords(mouse->position);
-                            
                         if (gameMode == GameMode::Null) {
-                            if (modeSelectButton.isTwoPlayersModeButtonClicked(pos)) {
+                            if (modeSelectButton.twoPlayersState.clicked) {
                                 gameMode = GameMode::TwoPlayer;
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
                                 setTwoPlayersMode(game);
                                 screen = Screen::Playing;
                             }
-                            else if (modeSelectButton.isAIModeButtonClicked(pos)) {
+                            else if (modeSelectButton.aiState.clicked) {
                                 gameMode = GameMode::AImode;
                             }
-                            else if (modeSelectButton.isLoadGameButtonClicked(pos)) {
+                            else if (modeSelectButton.loadGameState.clicked) {
                             saveSlotDialog.open(SaveSlotMode::Load);
                             }
                         }
                         else if (gameMode == GameMode::AImode) {
-                            if (modeSelectButton.isEasyAIModeButtonClicked(pos)) {
+                            if (modeSelectButton.easyAIState.clicked) {
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
                                 setEasyAIMode(game);
                                 screen = Screen::Playing;
                             }
                             
-                            else if (modeSelectButton.isMediumAIModeButtonClicked(pos)) {
+                            else if (modeSelectButton.mediumAIState.clicked) {
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
                                 setMediumAIMode(game);
                                 screen = Screen::Playing;
                             }
 
-                            else if (modeSelectButton.isHardAIModeButtonClicked(pos)) {
+                            else if (modeSelectButton.hardAIState.clicked) {
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
                                 setHardAIMode(game);
                                 screen = Screen::Playing;
                             }
                         }
-                        if (modeSelectButton.isBackButtonClicked(pos)) {
+                        if (modeSelectButton.backState.clicked) {
                             if (gameMode == GameMode::AImode) {
                                 gameMode = GameMode::Null;
                             }
@@ -195,7 +221,7 @@ int main() {
                                 screen = Screen::Home;
                             }
                         }
-                        else if (modeSelectButton.isBoardSizeButtonClicked(pos)) {
+                        else if (modeSelectButton.boardSizeState.clicked) {
                             (modeSelectButton.boardSizeID += 1) %= nBoardSize;
                         }
                     }
@@ -203,63 +229,76 @@ int main() {
             }
             else if (screen == Screen::Playing) {
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
+                    if (mouse->button == sf::Mouse::Button::Left &&
+                        game.getBoard().isGameOver() < 0 && window.hasFocus()) {
+                        const auto pos = window.mapPixelToCoords(mouse->position);
+                        const bool overButton = gamePageButton.isBackButtonClick(pos) ||
+                            gamePageButton.isSaveGameButtonClick(pos) ||
+                            gamePageButton.isPassButtonClick(pos) ||
+                            gamePageButton.isUndoButtonClick(pos) ||
+                            gamePageButton.isRedoButtonClick(pos) ||
+                            gamePageButton.isResignButtonClick(pos) ||
+                            gamePageButton.isResetButtonClick(pos);
+                        if (!overButton) ui.handleClick(window, mouse->position);
+                    }
+                }
+                if (const auto* mouse = event->getIf<sf::Event::MouseButtonReleased>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        sf::Vector2f pos = window.mapPixelToCoords(mouse->position);
-
                         if (game.getBoard().isGameOver() >= 0) {
-                            const auto center = window.getView().getCenter();
-                            if (gamePageButton.getPlayAgainButton(center).contains(pos)) {
+                            if (gamePageButton.playAgainState.clicked) {
                                 game.reset();
                             }
-                            else if (gamePageButton.getResultModeButton(center).contains(pos)) {
+                            else if (gamePageButton.resultModeState.clicked) {
                                 screen = Screen::ModeSelect;
                                 gameMode = GameMode::Null;
                             }
-                            else if (gamePageButton.getResultHomeButton(center).contains(pos)) {
+                            else if (gamePageButton.resultHomeState.clicked) {
                                 screen = Screen::Home;
                             }
                             continue;
                         }
 
-                        if (gamePageButton.isBackButtonClick(pos)) {
+                        if (gamePageButton.backState.clicked) {
                             screen = Screen::ModeSelect;
                             gameMode = GameMode::Null;
                         }
                         
-                        else if (gamePageButton.isSaveGameButtonClick(pos)) {
+                        else if (gamePageButton.saveGameState.clicked) {
                             saveSlotDialog.open(SaveSlotMode::Save);
                         }
 
-                        else if (gamePageButton.isPassButtonClick(pos)) {
+                        else if (gamePageButton.passState.clicked) {
                             game.pass();
                         }
 
-                        else if (gamePageButton.isUndoButtonClick(pos)) {
+                        else if (gamePageButton.undoState.clicked) {
                             game.undo();
                         }
 
-                        else if (gamePageButton.isRedoButtonClick(pos)) {
+                        else if (gamePageButton.redoState.clicked) {
                             game.redo();
                         }
 
-                        else if (gamePageButton.isResignButtonClick(pos)) {
+                        else if (gamePageButton.resignState.clicked) {
                             pendingConfirmation = ConfirmKind::Resign;
                             confirmDialog.open(pendingConfirmation);
                         }
 
-                        else if (gamePageButton.isResetButtonClick(pos)) {
+                        else if (gamePageButton.resetState.clicked) {
                             pendingConfirmation = ConfirmKind::Reset;
                             confirmDialog.open(pendingConfirmation);
                         }
 
-                        else {
-                            ui.handleClick(window, mouse->position);
-                        }
                     }
                 }
             }
             
         }
+        if (!window.isOpen()) break;
+        updateButtons(window, buttonBindings(blockInputThisFrame));
+        confirmDialog.updateButtonStates(window);
+        saveSlotDialog.updateButtonStates(window, !confirmDialog.isOpen());
+
         window.clear();
         window.draw(backgroundSprite);
         if (screen == Screen::Home) {
