@@ -169,3 +169,7 @@ int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
 int Board::getPass() const {
     return passCount;
 }
+
+void Board::removeStone(int r, int c) {
+    grid[r][c] = Piece::Empty;
+}
