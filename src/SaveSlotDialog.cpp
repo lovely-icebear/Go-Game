@@ -19,6 +19,8 @@ bool SaveSlotDialog::isOpen() const {
 void SaveSlotDialog::open(SaveSlotMode newMode) {
     mode = newMode;
     message.clear();
+    slotStates = {};
+    closeState = {};
 }
 
 bool SaveSlotDialog::handleClick(sf::Vector2f pos, Game& game) {
@@ -53,6 +55,34 @@ bool SaveSlotDialog::handleClick(sf::Vector2f pos, Game& game) {
     return false;
 }
 
+bool SaveSlotDialog::handleEvent(
+    const sf::Event& event, const sf::RenderWindow& window, Game& game
+) {
+    handleButtonsEvent(event, window, {
+        {closeButton, closeState, isOpen()},
+        {slotButton(0), slotStates[0], isOpen()},
+        {slotButton(1), slotStates[1], isOpen()},
+        {slotButton(2), slotStates[2], isOpen()}
+    });
+    if (closeState.clicked || slotStates[0].clicked ||
+        slotStates[1].clicked || slotStates[2].clicked) {
+        if (const auto* mouse = event.getIf<sf::Event::MouseButtonReleased>()) {
+            return handleClick(window.mapPixelToCoords(mouse->position), game);
+        }
+    }
+    return false;
+}
+
+void SaveSlotDialog::updateButtonStates(const sf::RenderWindow& window, bool enabled) {
+    const bool active = enabled && isOpen();
+    updateButtons(window, {
+        {closeButton, closeState, active},
+        {slotButton(0), slotStates[0], active},
+        {slotButton(1), slotStates[1], active},
+        {slotButton(2), slotStates[2], active}
+    });
+}
+
 void SaveSlotDialog::draw(
     sf::RenderWindow& window, const sf::Font& font
 ) const {
@@ -82,9 +112,9 @@ void SaveSlotDialog::draw(
         const bool exists = std::filesystem::exists(slotPath(i), error);
         if (error) label += " (Unavailable)";
         else if (!exists) label += " (Empty)";
-        drawButton(window, font, slotButton(i), label);
+        drawButton(window, font, slotButton(i), label, false, slotStates[i]);
     }
 
-    drawButton(window, font, closeButton, "CLOSE");
+    drawButton(window, font, closeButton, "CLOSE", false, closeState);
     drawText(window, font, message, 18, {640.f, 615.f});
 }

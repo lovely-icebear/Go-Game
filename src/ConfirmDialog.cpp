@@ -14,10 +14,12 @@ bool ConfirmDialog::isOpen() const {
 
 void ConfirmDialog::open(ConfirmKind newKind) {
     kind = newKind;
+    buttonStates = {};
 }
 
 void ConfirmDialog::close() {
     kind = ConfirmKind::Closed;
+    buttonStates = {};
 }
 
 ConfirmResult ConfirmDialog::handleClick(
@@ -31,6 +33,30 @@ ConfirmResult ConfirmDialog::handleClick(
         return i == 0 ? ConfirmResult::Confirmed : ConfirmResult::Cancelled;
     }
     return ConfirmResult::None;
+}
+
+ConfirmResult ConfirmDialog::handleEvent(
+    const sf::Event& event, const sf::RenderWindow& window
+) {
+    const auto center = window.getView().getCenter();
+    handleButtonsEvent(event, window, {
+        {buttonBounds(0, center), buttonStates[0], isOpen()},
+        {buttonBounds(1, center), buttonStates[1], isOpen()}
+    });
+    if (buttonStates[0].clicked || buttonStates[1].clicked) {
+        if (const auto* mouse = event.getIf<sf::Event::MouseButtonReleased>()) {
+            return handleClick(window.mapPixelToCoords(mouse->position), center);
+        }
+    }
+    return ConfirmResult::None;
+}
+
+void ConfirmDialog::updateButtonStates(const sf::RenderWindow& window) {
+    const auto center = window.getView().getCenter();
+    updateButtons(window, {
+        {buttonBounds(0, center), buttonStates[0], isOpen()},
+        {buttonBounds(1, center), buttonStates[1], isOpen()}
+    });
 }
 
 void ConfirmDialog::draw(
@@ -64,6 +90,6 @@ void ConfirmDialog::draw(
     drawText(window, font, title, 32, center + sf::Vector2f{0.f, -90.f});
     drawText(window, font, message, 22, center + sf::Vector2f{0.f, -25.f});
 
-    drawButton(window, font, buttonBounds(0, center), "CONFIRM");
-    drawButton(window, font, buttonBounds(1, center), "CANCEL");
+    drawButton(window, font, buttonBounds(0, center), "CONFIRM", false, buttonStates[0]);
+    drawButton(window, font, buttonBounds(1, center), "CANCEL", false, buttonStates[1]);
 }

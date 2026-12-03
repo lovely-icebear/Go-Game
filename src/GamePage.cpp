@@ -146,13 +146,13 @@ void drawPlaying(
     drawPlayerPanel(window, font, ui.game, Player::B,
                     firstPanelPosition + sf::Vector2f{0.f, playerPanelHeight + panelGap});
 
-    drawBackButton(window, gamePageButton.getBackButton());
-    drawIconButton(window, gamePageButton.getPassButton(), passTexture);
-    drawUndoButton(window, gamePageButton.getUndoButton(), ui.game.canUndo());
-    drawRedoButton(window, gamePageButton.getRedoButton(), ui.game.canRedo());
-    drawIconButton(window, gamePageButton.getResignButton(), resignTexture);
-    drawIconButton(window, gamePageButton.getResetButton(), resetTexture);
-    drawIconButton(window, gamePageButton.getSaveGameButton(), saveTexture);
+    drawBackButton(window, gamePageButton.getBackButton(), gamePageButton.backState);
+    drawIconButton(window, gamePageButton.getPassButton(), passTexture, gamePageButton.passState);
+    drawUndoButton(window, gamePageButton.getUndoButton(), ui.game.canUndo(), gamePageButton.undoState);
+    drawRedoButton(window, gamePageButton.getRedoButton(), ui.game.canRedo(), gamePageButton.redoState);
+    drawIconButton(window, gamePageButton.getResignButton(), resignTexture, gamePageButton.resignState);
+    drawIconButton(window, gamePageButton.getResetButton(), resetTexture, gamePageButton.resetState);
+    drawIconButton(window, gamePageButton.getSaveGameButton(), saveTexture, gamePageButton.saveGameState);
 
     if (ui.game.noticeRemainTime > 0) {
         drawText (
@@ -212,7 +212,10 @@ void drawGameResultPanel(
              result == 0 ? "Loser: White" : "Loser: Black",
              24, center);
 
-    drawButton(window, font, gamePageButton.getPlayAgainButton(center), "PLAY AGAIN");
-    drawButton(window, font, gamePageButton.getResultModeButton(center), "GAME MODE");
-    drawButton(window, font, gamePageButton.getResultHomeButton(center), "HOME");
+    drawButton(window, font, gamePageButton.getPlayAgainButton(center), "PLAY AGAIN",
+               false, gamePageButton.playAgainState);
+    drawButton(window, font, gamePageButton.getResultModeButton(center), "GAME MODE",
+               false, gamePageButton.resultModeState);
+    drawButton(window, font, gamePageButton.getResultHomeButton(center), "HOME",
+               false, gamePageButton.resultHomeState);
 }

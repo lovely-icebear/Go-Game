@@ -14,6 +14,8 @@ private:
     };
 
 public:
+    ButtonState modeState;
+
     bool isModeClicked(sf::Vector2f pos) const {
         return modeButton.contains(pos);
     }
