@@ -13,6 +13,6 @@ void drawHome(
     drawButton(
         window, font,
         homeButton.getModeButton(),
-        "GAME MODE"
+        "GAME MODE", false, homeButton.modeState
     );
 }

@@ -38,47 +38,48 @@ void drawModeSelect(
         drawButton(
             window, font,
             modeSelectButton.getEasyAIModeButton(),
-            "EASY"
+            "EASY", false, modeSelectButton.easyAIState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getMediumAIModeButton(),
-            "MEDIUM"
+            "MEDIUM", false, modeSelectButton.mediumAIState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getHardAIModeButton(),
-            "HARD"
+            "HARD", false, modeSelectButton.hardAIState
         );
     }
     else {
         drawButton(
             window, font,
             modeSelectButton.getTwoPlayersModeButton(),
-            "PvP"
+            "PvP", false, modeSelectButton.twoPlayersState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getAIModeButton(),
-            "PvAI"
+            "PvAI", false, modeSelectButton.aiState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getLoadGameButton(),
-            "Load Game"
+            "Load Game", false, modeSelectButton.loadGameState
         );
     }
 
-    drawBackButton(window, modeSelectButton.getBackButton());
+    drawBackButton(window, modeSelectButton.getBackButton(), modeSelectButton.backState);
 
     drawButton(
         window,
         font,
         modeSelectButton.getBoardSizeButton(),
-        "Board Size: " + sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID]
+        "Board Size: " + sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID],
+        false, modeSelectButton.boardSizeState
     );
 }
