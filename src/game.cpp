@@ -146,7 +146,7 @@ bool Game::loadFromFile(const std::string& path) {
     g.whitePlayer = {(PlayerType)wType, (AIDifficulty)wLevel};
     g.lastMoveState = MoveResult::Success;
     g.noticeRemainTime = 0;
-    g.stopMarking();                                    // THEM: file luu luc dang chon quan chet
+    g.stopMarking();                                   
     if (g.board.isGameOver() != -1) g.startMarking();
     *this = g;
     return true;
