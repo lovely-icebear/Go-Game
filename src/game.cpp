@@ -12,7 +12,7 @@ void Game::record(int r, int c) {
 }
 
 void Game::pass() {
-    if (board.isGameOver() != -1) return;                 
+    if (board.isGameOver() != -1 || board.isRemovingDead()) return;
     while (!redoStack.empty()) redoStack.pop(); 
     undoStack.push(board);   
     record(-1, -1);
@@ -23,9 +23,17 @@ void Game::resign() {
     board.resign();
 }
 
+bool Game::toggleDeadGroup(int r, int c) {
+    return board.toggleDeadGroup(r, c);
+}
+
+void Game::confirmDeadRemoval() {
+    board.confirmDeadRemoval();
+}
+
 MoveResult Game::play(int r, int c) {
     Game::noticeRemainTime = Game::noticeTime * 60;
-    if (board.isGameOver() != -1) return Game::lastMoveState = MoveResult::Occupied;   // SUA: van da ket thuc
+    if (board.isGameOver() != -1 || board.isRemovingDead()) return Game::lastMoveState = MoveResult::Occupied;
     MoveResult result = board.checkMove(r, c);             
     if (result != MoveResult::Success) return Game::lastMoveState = result;   
     undoStack.push(board); 
@@ -49,7 +57,7 @@ static const PlayerConfig& currentConfig(const Board& board, const PlayerConfig&
 }
 
 bool Game::isAITurn() const {
-    if (board.isGameOver() != -1) return false;
+    if (board.isGameOver() != -1 || board.isRemovingDead()) return false;
     return currentConfig(board, blackPlayer, whitePlayer).type == PlayerType::AI;
 }
 
@@ -119,6 +127,7 @@ static std::string configToString(const PlayerConfig& p) {
 }
  
 bool Game::saveToFile(const std::string& path) {
+    if (board.isRemovingDead()) return false;
     std::string tmp = path + ".tmp";              // save to a temp file
     {
         std::ofstream out(tmp);
@@ -227,7 +236,7 @@ bool Game::loadFromFile(const std::string& path) {
     Game g(size);
     for (const Cell& m : list) {
         if (m.row == -1) {
-            if (g.board.isGameOver() != -1) return false;    
+            if (g.board.isGameOver() != -1 || g.board.isRemovingDead()) return false;
             g.pass();
         } else if (g.play(m.row, m.col) != MoveResult::Success) {
             return false;                                   

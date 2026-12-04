@@ -46,6 +46,10 @@ public:
     void pass();
     int isGameOver() const;
     int getPass() const;
+    bool isRemovingDead() const;
+    bool isDead(int r, int c) const;
+    bool toggleDeadGroup(int r, int c);
+    void confirmDeadRemoval();
     int getTerritory(Piece playerPiece) const;
     int getPiece(Piece playerPiece) const;
     std::vector<Cell> getGroup(int r, int c) const;
@@ -57,6 +61,8 @@ private:
     Turn turn;
     Cell lastMove{-1, -1};
     std::vector<std::vector<Piece>> grid;
+    bool removingDead = false;
+    std::vector<std::vector<bool>> deadStones;
     bool inBounds(int x, int y) const;
     bool isOccupied(int r, int c) const;
 };

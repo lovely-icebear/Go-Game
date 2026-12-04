@@ -180,6 +180,17 @@ void BoardUI::draw(sf::RenderWindow& window) const {
                 : &whiteStoneTexture);
 
             window.draw(stone);
+            if (game.getBoard().isDead(i, j)) {
+                const sf::Vector2f center = stone.getPosition();
+                for (float angle : {45.f, -45.f}) {
+                    sf::RectangleShape cross({radius * 1.4f, 3.f});
+                    cross.setOrigin({radius * 0.7f, 1.5f});
+                    cross.setPosition(center);
+                    cross.setRotation(sf::degrees(angle));
+                    cross.setFillColor(sf::Color(220, 45, 45));
+                    window.draw(cross);
+                }
+            }
         }
     }
     // Mark the last move
@@ -216,7 +227,8 @@ void BoardUI::drawHoverStone(sf::RenderWindow& window) const {
     const Board& board = game.getBoard();
     const int n = board.getSize();
 
-    if (n < 2 || !window.hasFocus() || board.isGameOver() != -1)
+    if (n < 2 || !window.hasFocus() || board.isGameOver() != -1 ||
+        board.isRemovingDead())
         return;
 
     const bool isBlack = board.getTurn() == Turn::Black;
@@ -290,5 +302,9 @@ MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pix
         return MoveResult::OutOfBounds;
 
     // Execute move
+    if (game.getBoard().isRemovingDead()) {
+        return game.toggleDeadGroup(r, c)
+            ? MoveResult::Success : MoveResult::Occupied;
+    }
     return game.play(r, c);
 }

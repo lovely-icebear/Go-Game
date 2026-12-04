@@ -52,6 +52,8 @@ public:
     void reset();              // new board
     void pass();
     void resign();
+    bool toggleDeadGroup(int r, int c);
+    void confirmDeadRemoval();
     bool saveToFile(const std::string &path); // save
     bool loadFromFile(const std::string &path); // load
     bool canUndo();
