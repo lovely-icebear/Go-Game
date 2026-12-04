@@ -12,7 +12,7 @@ void Game::record(int r, int c) {
 }
 
 void Game::pass() {
-    if (board.isGameOver() != -1) return;                 
+    if (board.isGameOver() != -1 || board.isRemovingDead()) return;
     while (!redoStack.empty()) redoStack.pop(); 
     undoStack.push(board);   
     record(-1, -1);
@@ -24,9 +24,17 @@ void Game::resign() {
     board.resign();
 }
 
+bool Game::toggleDeadGroup(int r, int c) {
+    return board.toggleDeadGroup(r, c);
+}
+
+void Game::confirmDeadRemoval() {
+    board.confirmDeadRemoval();
+}
+
 MoveResult Game::play(int r, int c) {
     Game::noticeRemainTime = Game::noticeTime * 60;
-    if (board.isGameOver() != -1) return Game::lastMoveState = MoveResult::Occupied;   // SUA: van da ket thuc
+    if (board.isGameOver() != -1 || board.isRemovingDead()) return Game::lastMoveState = MoveResult::Occupied;
     MoveResult result = board.checkMove(r, c);             
     if (result != MoveResult::Success) return Game::lastMoveState = result;   
     undoStack.push(board); 
@@ -50,7 +58,7 @@ static const PlayerConfig& currentConfig(const Board& board, const PlayerConfig&
 }
 
 bool Game::isAITurn() const {
-    if (board.isGameOver() != -1) return false;
+    if (board.isGameOver() != -1 || board.isRemovingDead()) return false;
     return currentConfig(board, blackPlayer, whitePlayer).type == PlayerType::AI;
 }
 
@@ -116,6 +124,82 @@ bool Game::redo() {
 }
 
 bool Game::saveToFile(const std::string& path) {
+    if (board.isRemovingDead()) return false;
+    std::string tmp = path + ".tmp";              // save to a temp file
+    {
+        std::ofstream out(tmp);
+        if (!out) return false;
+        out << "GOSAVE 1\n";                                         
+        out << "SIZE " << boardSize << "\n";
+        out << "BLACK " << configToString(blackPlayer) << "\n";     
+        out << "WHITE " << configToString(whitePlayer) << "\n";      
+        out << "MOVES " << move.size() << "\n";
+        for (const Cell& m : move) {
+            if (m.row == -1) out << "PASS\n";
+            else             out << m.row << " " << m.col << "\n";
+        }
+        out << "CURRENT " << currentMove << "\n";
+        if (!out) return false;
+    }
+    std::remove(path.c_str());
+    return std::rename(tmp.c_str(), path.c_str()) == 0; // rename the file
+}
+
+/* LOAD FILE */
+static bool parseInt(const std::string& s, int& out) { // change string to number carefully
+    if (s.empty() || s.size() > 7) return false;
+    size_t i = 0;
+    bool negative = false;
+    if (s[0] == '-') { negative = true; i = 1; }
+    if (i == s.size()) return false;                
+    int value = 0;
+    for (; i < s.size(); i++) {
+        if (s[i] < '0' || s[i] > '9') return false;  
+        value = value * 10 + (s[i] - '0');
+    }
+    out = negative ? -value : value;
+    return true;
+}
+
+static std::vector<std::string> splitWords(const std::string& line) {
+    std::vector<std::string> words;
+    std::string w;
+    for (char ch : line) {
+        if (ch == ' ' || ch == '\t' || ch == '\r') {   
+            if (!w.empty()) { words.push_back(w); w.clear(); }
+        } else w += ch;
+    }
+    if (!w.empty()) words.push_back(w);
+    return words;
+}
+
+static bool nextLine(std::ifstream& in, std::vector<std::string>& words) {
+    std::string line;
+    while (std::getline(in, line)) {
+        words = splitWords(line);
+        if (!words.empty()) return true;
+    }
+    return false;
+}
+
+static bool readKeyValue(std::ifstream& in, const std::string& key, int& value) {
+    std::vector<std::string> w;
+    return nextLine(in, w) && w.size() == 2 && w[0] == key && parseInt(w[1], value);
+}
+
+static bool readPlayer(std::ifstream& in, const std::string& key, PlayerConfig& p) {
+    std::vector<std::string> w;
+    if (!nextLine(in, w) || w.size() != 3 || w[0] != key) return false;
+
+    if (w[1] == "Human")   p.type = PlayerType::Human;
+    else if (w[1] == "AI") p.type = PlayerType::AI;
+    else return false;
+
+    if (w[2] == "Easy")        p.difficulty = AIDifficulty::Easy;
+    else if (w[2] == "Medium") p.difficulty = AIDifficulty::Medium;
+    else if (w[2] == "Hard")   p.difficulty = AIDifficulty::Hard;
+    else return false;
+    return true;
     std::ofstream out(path);
     if (!out) return false;
     out << boardSize << "\n";
@@ -134,6 +218,13 @@ bool Game::loadFromFile(const std::string& path) {
     if (!(in >> size >> bType >> bLevel >> wType >> wLevel >> count >> cur)) return false;
 
     Game g(size);
+    for (const Cell& m : list) {
+        if (m.row == -1) {
+            if (g.board.isGameOver() != -1 || g.board.isRemovingDead()) return false;
+            g.pass();
+        } else if (g.play(m.row, m.col) != MoveResult::Success) {
+            return false;                                   
+        }
     for (int i = 0; i < count; i++) {
         int r, c;
         if (!(in >> r >> c)) return false;

@@ -11,6 +11,10 @@ private:
         {165.f, 627.5f}, {65.f, 65.f}
     };
 
+    sf::FloatRect finishButton{
+        {752.f, 540.f}, {240.f, 80.f}
+    };
+
     sf::FloatRect undoButton{
         {238.f, 627.5f}, {65.f, 65.f}
     };
@@ -47,6 +51,7 @@ public:
     ButtonState backState;
     ButtonState saveGameState;
     ButtonState passState;
+    ButtonState finishState;
     ButtonState undoState;
     ButtonState redoState;
     ButtonState resignState;
@@ -74,6 +79,10 @@ public:
 
     const sf::FloatRect& getPassButton() const {
         return passButton;
+    }
+
+    const sf::FloatRect& getFinishButton() const {
+        return finishButton;
     }
 
     // BackButton

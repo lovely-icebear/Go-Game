@@ -67,6 +67,20 @@ void drawPanelText(sf::RenderWindow& window, const sf::Font& font,
     window.draw(text);
 }
 
+void drawFinishButton(sf::RenderWindow& window, const sf::Font& font,
+                      const GamePageButton& buttons) {
+    static const sf::Texture texture = loadActionButtonTexture("assets/ui/FinishButton.png");
+    const auto& bounds = buttons.getFinishButton();
+    const auto& state = buttons.finishState;
+    drawIconButton(window, bounds, texture, state);
+
+    auto center = bounds.getCenter();
+    if (state.pressed && state.hovered) center.y += 2.f;
+    else if (state.hovered) center.y -= 2.f;
+    drawPanelText(window, font, "FINISH", 26, center,
+                  sf::Color(255, 239, 203), bounds.size.x - 48.f, true);
+}
+
 void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
                      const Game& game, Player player, sf::Vector2f position) {
     static const sf::Texture panelTexture = loadPanelTexture();
@@ -85,7 +99,7 @@ void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
     const Board& board = game.getBoard();
     const PlayerConfig& config = black ? game.blackPlayer : game.whitePlayer;
     const Piece piece = black ? Piece::Black : Piece::White;
-    const bool active = board.isGameOver() < 0 &&
+    const bool active = board.isGameOver() < 0 && !board.isRemovingDead() &&
         board.getTurn() == (black ? Turn::Black : Turn::White);
 
     // Keep the icon's space reserved even when this player is not active.
@@ -147,7 +161,14 @@ void drawPlaying(
                     firstPanelPosition + sf::Vector2f{0.f, playerPanelHeight + panelGap});
 
     drawBackButton(window, gamePageButton.getBackButton(), gamePageButton.backState);
-    drawIconButton(window, gamePageButton.getPassButton(), passTexture, gamePageButton.passState);
+    drawIconButton(window, gamePageButton.getPassButton(), passTexture,
+                   gamePageButton.passState);
+    if (ui.game.getBoard().isRemovingDead()) {
+        drawText(window, font, "Select dead groups", 24, {872.f, 440.f});
+        drawText(window, font, "Click again to unmark", 20, {872.f, 475.f});
+        drawText(window, font, "Press FINISH to confirm", 20, {872.f, 510.f});
+        drawFinishButton(window, font, gamePageButton);
+    }
     drawUndoButton(window, gamePageButton.getUndoButton(), ui.game.canUndo(), gamePageButton.undoState);
     drawRedoButton(window, gamePageButton.getRedoButton(), ui.game.canRedo(), gamePageButton.redoState);
     drawIconButton(window, gamePageButton.getResignButton(), resignTexture, gamePageButton.resignState);

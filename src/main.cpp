@@ -61,7 +61,8 @@ int main() {
     ConfirmKind pendingConfirmation = ConfirmKind::Closed;
 
     const auto isAITurn = [&]() {
-        if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0) return false;
+        if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0 ||
+            game.getBoard().isRemovingDead()) return false;
         const auto& player = game.getBoard().getTurn() == Turn::Black
             ? game.blackPlayer : game.whitePlayer;
         return player.type == PlayerType::AI;
@@ -74,6 +75,7 @@ int main() {
         const bool modeEnabled = enabled && screen == Screen::ModeSelect;
         const bool gameEnabled = enabled && screen == Screen::Playing &&
             game.getBoard().isGameOver() < 0;
+        const bool removingDead = game.getBoard().isRemovingDead();
         const bool resultEnabled = enabled && screen == Screen::Playing &&
             game.getBoard().isGameOver() >= 0;
         const auto center = window.getView().getCenter();
@@ -88,11 +90,12 @@ int main() {
             {modeSelectButton.getHardAIModeButton(), modeSelectButton.hardAIState, modeEnabled && gameMode == GameMode::AImode},
             {modeSelectButton.getBackButton(), modeSelectButton.backState, modeEnabled},
             {gamePageButton.getBackButton(), gamePageButton.backState, gameEnabled},
-            {gamePageButton.getSaveGameButton(), gamePageButton.saveGameState, gameEnabled},
-            {gamePageButton.getPassButton(), gamePageButton.passState, gameEnabled},
+            {gamePageButton.getSaveGameButton(), gamePageButton.saveGameState, gameEnabled && !removingDead},
+            {gamePageButton.getPassButton(), gamePageButton.passState, gameEnabled && !removingDead},
+            {gamePageButton.getFinishButton(), gamePageButton.finishState, gameEnabled && removingDead},
             {gamePageButton.getUndoButton(), gamePageButton.undoState, gameEnabled && game.canUndo()},
             {gamePageButton.getRedoButton(), gamePageButton.redoState, gameEnabled && game.canRedo()},
-            {gamePageButton.getResignButton(), gamePageButton.resignState, gameEnabled},
+            {gamePageButton.getResignButton(), gamePageButton.resignState, gameEnabled && !removingDead},
             {gamePageButton.getResetButton(), gamePageButton.resetState, gameEnabled},
             {gamePageButton.getPlayAgainButton(center), gamePageButton.playAgainState, resultEnabled},
             {gamePageButton.getResultModeButton(center), gamePageButton.resultModeState, resultEnabled},
@@ -107,7 +110,8 @@ int main() {
             game.captureNotification.updateNotice(game.getBoard());
         }
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
-            !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0) {
+            !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0 &&
+            !game.getBoard().isRemovingDead()) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
@@ -122,7 +126,8 @@ int main() {
             }
             if (screen == Screen::Playing &&
                 !saveSlotDialog.isOpen() &&
-                game.getBoard().isGameOver() < 0) {
+                game.getBoard().isGameOver() < 0 &&
+                !game.getBoard().isRemovingDead()) {
                 const PlayerConfig& currentPlayer =
                     game.getBoard().getTurn() == Turn::Black
                         ? game.blackPlayer : game.whitePlayer;
@@ -233,6 +238,8 @@ int main() {
                         game.getBoard().isGameOver() < 0 && window.hasFocus()) {
                         const auto pos = window.mapPixelToCoords(mouse->position);
                         const bool overButton = gamePageButton.isBackButtonClick(pos) ||
+                            (game.getBoard().isRemovingDead() &&
+                             gamePageButton.getFinishButton().contains(pos)) ||
                             gamePageButton.isSaveGameButtonClick(pos) ||
                             gamePageButton.isPassButtonClick(pos) ||
                             gamePageButton.isUndoButtonClick(pos) ||
@@ -265,6 +272,10 @@ int main() {
                         
                         else if (gamePageButton.saveGameState.clicked) {
                             saveSlotDialog.open(SaveSlotMode::Save);
+                        }
+
+                        else if (gamePageButton.finishState.clicked) {
+                            game.confirmDeadRemoval();
                         }
 
                         else if (gamePageButton.passState.clicked) {
