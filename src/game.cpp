@@ -123,6 +123,17 @@ bool Game::redo() {
     return true;
 }
 
+static std::string configToString(const PlayerConfig& player) {
+    const char* type = player.type == PlayerType::Human ? "Human" : "AI";
+    const char* difficulty = "Easy";
+    switch (player.difficulty) {
+        case AIDifficulty::Easy: difficulty = "Easy"; break;
+        case AIDifficulty::Medium: difficulty = "Medium"; break;
+        case AIDifficulty::Hard: difficulty = "Hard"; break;
+    }
+    return std::string(type) + " " + difficulty;
+}
+
 bool Game::saveToFile(const std::string& path) {
     if (board.isRemovingDead()) return false;
     std::string tmp = path + ".tmp";              // save to a temp file
@@ -200,14 +211,6 @@ static bool readPlayer(std::ifstream& in, const std::string& key, PlayerConfig& 
     else if (w[2] == "Hard")   p.difficulty = AIDifficulty::Hard;
     else return false;
     return true;
-    std::ofstream out(path);
-    if (!out) return false;
-    out << boardSize << "\n";
-    out << (int)blackPlayer.type << " " << (int)blackPlayer.difficulty << "\n";
-    out << (int)whitePlayer.type << " " << (int)whitePlayer.difficulty << "\n";
-    out << move.size() << " " << currentMove << "\n";
-    for (const Cell& m : move) out << m.row << " " << m.col << "\n";
-    return (bool)out;
 }
 
 bool Game::loadFromFile(const std::string& path) {
@@ -218,13 +221,6 @@ bool Game::loadFromFile(const std::string& path) {
     if (!(in >> size >> bType >> bLevel >> wType >> wLevel >> count >> cur)) return false;
 
     Game g(size);
-    for (const Cell& m : list) {
-        if (m.row == -1) {
-            if (g.board.isGameOver() != -1 || g.board.isRemovingDead()) return false;
-            g.pass();
-        } else if (g.play(m.row, m.col) != MoveResult::Success) {
-            return false;                                   
-        }
     for (int i = 0; i < count; i++) {
         int r, c;
         if (!(in >> r >> c)) return false;
