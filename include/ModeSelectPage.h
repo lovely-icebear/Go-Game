@@ -31,6 +31,10 @@ private:
         {490.f, 400.f}, {300.f, 60.f}
     };
 
+    sf::FloatRect humanColorButton{
+        {490.f, 250.f}, {300.f, 60.f}
+    };
+
     sf::FloatRect easyAIModeButton{
         {490.f, 325.f}, {300.f, 60.f}
     };
@@ -63,6 +67,7 @@ public:
     ButtonState easyAIState;
     ButtonState mediumAIState;
     ButtonState hardAIState;
+    ButtonState humanColorState;
     ButtonState backState;
 
     // TwoPlayer Mode Button
@@ -140,6 +145,11 @@ public:
         return boardSizeButton;
     }
 
+    const sf::FloatRect& getHumanColorButton() const {
+        return humanColorButton;
+    }
+
+    Turn humanColor = Turn::Black;
     int boardSizeID = 0;
 
 };
@@ -152,8 +162,8 @@ void drawModeSelect(
 
 void setTwoPlayersMode(Game & game);
 
-void setEasyAIMode(Game & game);
+void setEasyAIMode(Game & game, Turn humanColor = Turn::Black);
 
-void setMediumAIMode(Game & game);
+void setMediumAIMode(Game & game, Turn humanColor = Turn::Black);
 
-void setHardAIMode(Game & game);
+void setHardAIMode(Game & game, Turn humanColor = Turn::Black);

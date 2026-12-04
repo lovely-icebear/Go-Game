@@ -80,13 +80,14 @@ int main() {
         const auto center = window.getView().getCenter();
         return {
             {homeButton.getModeButton(), homeButton.modeState, homeEnabled},
-            {modeSelectButton.getBoardSizeButton(), modeSelectButton.boardSizeState, modeEnabled},
+            {modeSelectButton.getBoardSizeButton(), modeSelectButton.boardSizeState, modeEnabled && gameMode != GameMode::AImode},
             {modeSelectButton.getTwoPlayersModeButton(), modeSelectButton.twoPlayersState, modeEnabled && gameMode == GameMode::Null},
             {modeSelectButton.getAIModeButton(), modeSelectButton.aiState, modeEnabled && gameMode == GameMode::Null},
             {modeSelectButton.getLoadGameButton(), modeSelectButton.loadGameState, modeEnabled && gameMode == GameMode::Null},
             {modeSelectButton.getEasyAIModeButton(), modeSelectButton.easyAIState, modeEnabled && gameMode == GameMode::AImode},
             {modeSelectButton.getMediumAIModeButton(), modeSelectButton.mediumAIState, modeEnabled && gameMode == GameMode::AImode},
             {modeSelectButton.getHardAIModeButton(), modeSelectButton.hardAIState, modeEnabled && gameMode == GameMode::AImode},
+            {modeSelectButton.getHumanColorButton(), modeSelectButton.humanColorState, modeEnabled && gameMode == GameMode::AImode},
             {modeSelectButton.getBackButton(), modeSelectButton.backState, modeEnabled},
             {gamePageButton.getBackButton(), gamePageButton.backState, gameEnabled},
             {gamePageButton.getSaveGameButton(), gamePageButton.saveGameState, gameEnabled && !markingDead},
@@ -197,21 +198,25 @@ int main() {
                             }
                         }
                         else if (gameMode == GameMode::AImode) {
-                            if (modeSelectButton.easyAIState.clicked) {
+                            if (modeSelectButton.humanColorState.clicked) {
+                                modeSelectButton.humanColor =
+                                    modeSelectButton.humanColor == Turn::Black ? Turn::White : Turn::Black;
+                            }
+                            else if (modeSelectButton.easyAIState.clicked) {
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setEasyAIMode(game);
+                                setEasyAIMode(game, modeSelectButton.humanColor);
                                 screen = Screen::Playing;
                             }
                             
                             else if (modeSelectButton.mediumAIState.clicked) {
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setMediumAIMode(game);
+                                setMediumAIMode(game, modeSelectButton.humanColor);
                                 screen = Screen::Playing;
                             }
 
                             else if (modeSelectButton.hardAIState.clicked) {
                                 game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setHardAIMode(game);
+                                setHardAIMode(game, modeSelectButton.humanColor);
                                 screen = Screen::Playing;
                             }
                         }

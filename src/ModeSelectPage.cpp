@@ -7,21 +7,29 @@ void setTwoPlayersMode(Game & game) {
     game.whitePlayer.difficulty = AIDifficulty::Easy;
 }
 
-void setEasyAIMode(Game & game) {
-    game.blackPlayer.type = PlayerType::Human;
-    game.blackPlayer.difficulty = AIDifficulty::Easy;
-    game.whitePlayer.type = PlayerType::AI;
-    game.whitePlayer.difficulty = AIDifficulty::Easy;
+static void setAIMode(Game& game, Turn humanColor, AIDifficulty difficulty) {
+    game.blackPlayer = {
+        humanColor == Turn::Black ? PlayerType::Human : PlayerType::AI,
+        AIDifficulty::Easy
+    };
+    game.whitePlayer = {
+        humanColor == Turn::White ? PlayerType::Human : PlayerType::AI,
+        AIDifficulty::Easy
+    };
+    auto& aiPlayer = humanColor == Turn::Black ? game.whitePlayer : game.blackPlayer;
+    aiPlayer.difficulty = difficulty;
 }
 
-void setMediumAIMode(Game & game) {
-    setEasyAIMode(game);
-    game.whitePlayer.difficulty = AIDifficulty::Medium;
+void setEasyAIMode(Game & game, Turn humanColor) {
+    setAIMode(game, humanColor, AIDifficulty::Easy);
 }
 
-void setHardAIMode(Game & game) {
-    setEasyAIMode(game);
-    game.whitePlayer.difficulty = AIDifficulty::Hard;
+void setMediumAIMode(Game & game, Turn humanColor) {
+    setAIMode(game, humanColor, AIDifficulty::Medium);
+}
+
+void setHardAIMode(Game & game, Turn humanColor) {
+    setAIMode(game, humanColor, AIDifficulty::Hard);
 }
 
 void drawModeSelect(
@@ -35,6 +43,13 @@ void drawModeSelect(
     );
 
     if (gameMode == GameMode::AImode) {
+        drawButton(
+            window, font,
+            modeSelectButton.getHumanColorButton(),
+            modeSelectButton.humanColor == Turn::Black ? "Human: Black" : "Human: White",
+            false, modeSelectButton.humanColorState
+        );
+
         drawButton(
             window, font,
             modeSelectButton.getEasyAIModeButton(),
@@ -75,11 +90,13 @@ void drawModeSelect(
 
     drawBackButton(window, modeSelectButton.getBackButton(), modeSelectButton.backState);
 
-    drawButton(
-        window,
-        font,
-        modeSelectButton.getBoardSizeButton(),
-        "Board Size: " + sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID],
-        false, modeSelectButton.boardSizeState
-    );
+    if (gameMode != GameMode::AImode) {
+        drawButton(
+            window,
+            font,
+            modeSelectButton.getBoardSizeButton(),
+            "Board Size: " + sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID],
+            false, modeSelectButton.boardSizeState
+        );
+    }
 }
