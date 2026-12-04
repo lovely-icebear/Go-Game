@@ -17,6 +17,7 @@ void Game::pass() {
     undoStack.push(board);   
     record(-1, -1);
     board.pass();
+    if (board.isGameOver() != -1) startMarking();      // THEM: het van -> sang pha chon quan chet
 }
 
 void Game::resign() {
@@ -83,6 +84,7 @@ bool Game::singleUndo() {
     board = undoStack.top();                    
     undoStack.pop();
     currentMove--;
+    stopMarking();                                      // THEM: quay lai van dang choi
     return true;
 }
 
@@ -100,6 +102,8 @@ bool Game::singleRedo() {
     board = redoStack.top();                   
     redoStack.pop();
     currentMove++;
+    stopMarking();
+    if (board.isGameOver() != -1) startMarking();      // THEM: redo lai nuoc pass cuoi -> chon quan chet lai
     return true;
 }
 
@@ -142,6 +146,8 @@ bool Game::loadFromFile(const std::string& path) {
     g.whitePlayer = {(PlayerType)wType, (AIDifficulty)wLevel};
     g.lastMoveState = MoveResult::Success;
     g.noticeRemainTime = 0;
+    g.stopMarking();                                   
+    if (g.board.isGameOver() != -1) g.startMarking();
     *this = g;
     return true;
 }
@@ -154,6 +160,7 @@ void Game::reset() {
     noticeRemainTime = 0;
     move.clear();
     currentMove = 0;                                     
+    stopMarking();                                      // THEM
 }
  
 const Board& Game::getBoard() const { return board; }
@@ -199,4 +206,52 @@ bool Game::canUndo() {
 
 bool Game::canRedo() {
     return !redoStack.empty();
+}
+
+void Game::startMarking() {
+    int n = board.getSize();
+    markingDead = true;
+    dead.assign(n, std::vector<bool>(n, false));        
+}
+
+void Game::stopMarking() {
+    markingDead = false;
+    dead.clear();
+}
+
+bool Game::isMarkingDead() const {
+    return markingDead;
+}
+
+void Game::toggleDead(int r, int c) {
+    if (!markingDead) return;
+    if (r < 0 || c < 0 || r >= board.getSize() || c >= board.getSize()) return;
+    if (board.at(r, c) == Piece::Empty) return;
+
+    bool newState = !dead[r][c];
+    for (const Cell& p : board.getGroup(r, c)) dead[p.row][p.col] = newState;
+}
+
+bool Game::isDead(int r, int c) const {
+    return markingDead && dead[r][c];
+}
+
+double Game::previewScore(Player p) const {
+    Board copy = board;
+    if (markingDead) {
+        int n = board.getSize();
+        for (int r = 0; r < n; r++)
+            for (int c = 0; c < n; c++)
+                if (dead[r][c]) copy.removeStone(r, c);
+    }
+    return copy.getScore(p);
+}
+
+void Game::confirmDead() {
+    if (!markingDead) return;
+    int n = board.getSize();
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            if (dead[r][c]) board.removeStone(r, c);
+    stopMarking();
 }

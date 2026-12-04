@@ -50,6 +50,7 @@ public:
     int getPiece(Piece playerPiece) const;
     std::vector<Cell> getGroup(int r, int c) const;
     int countLiberties(const std::vector<Cell> &group) const;
+    void removeStone(int r, int c);   // THEM: nhac 1 quan ra (bo quan chet cuoi van)
     int  blackCaptured, whiteCaptured;
 private:
     int size, KO_row, KO_col, passCount, winner;

@@ -56,6 +56,12 @@ public:
     bool loadFromFile(const std::string &path); // load
     bool canUndo();
     bool canRedo();
+
+    bool isMarkingDead() const;            
+    void toggleDead(int r, int c);       
+    bool isDead(int r, int c) const;     
+    double previewScore(Player p) const;   
+    void confirmDead();                    
     const Board& getBoard() const;
     MoveResult lastMoveState = MoveResult::Success;
     int noticeRemainTime = 0;
@@ -74,6 +80,10 @@ private:
     std::stack<Board> redoStack;  
     std::vector<Cell> move;
     int currentMove;
+    bool markingDead = false;                 
+    std::vector<std::vector<bool>> dead;       
+    void startMarking();                       
+    void stopMarking();                      
 };
 
 
