@@ -61,8 +61,7 @@ int main() {
     ConfirmKind pendingConfirmation = ConfirmKind::Closed;
 
     const auto isAITurn = [&]() {
-        if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0 ||
-            game.getBoard().isRemovingDead()) return false;
+        if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0) return false;
         const auto& player = game.getBoard().getTurn() == Turn::Black
             ? game.blackPlayer : game.whitePlayer;
         return player.type == PlayerType::AI;
@@ -73,11 +72,11 @@ int main() {
             !confirmDialog.isOpen() && !saveSlotDialog.isOpen();
         const bool homeEnabled = enabled && screen == Screen::Home;
         const bool modeEnabled = enabled && screen == Screen::ModeSelect;
+        const bool markingDead = game.isMarkingDead();
         const bool gameEnabled = enabled && screen == Screen::Playing &&
-            game.getBoard().isGameOver() < 0;
-        const bool removingDead = game.getBoard().isRemovingDead();
+            (game.getBoard().isGameOver() < 0 || markingDead);
         const bool resultEnabled = enabled && screen == Screen::Playing &&
-            game.getBoard().isGameOver() >= 0;
+            game.getBoard().isGameOver() >= 0 && !markingDead;
         const auto center = window.getView().getCenter();
         return {
             {homeButton.getModeButton(), homeButton.modeState, homeEnabled},
@@ -90,12 +89,12 @@ int main() {
             {modeSelectButton.getHardAIModeButton(), modeSelectButton.hardAIState, modeEnabled && gameMode == GameMode::AImode},
             {modeSelectButton.getBackButton(), modeSelectButton.backState, modeEnabled},
             {gamePageButton.getBackButton(), gamePageButton.backState, gameEnabled},
-            {gamePageButton.getSaveGameButton(), gamePageButton.saveGameState, gameEnabled && !removingDead},
-            {gamePageButton.getPassButton(), gamePageButton.passState, gameEnabled && !removingDead},
-            {gamePageButton.getFinishButton(), gamePageButton.finishState, gameEnabled && removingDead},
+            {gamePageButton.getSaveGameButton(), gamePageButton.saveGameState, gameEnabled && !markingDead},
+            {gamePageButton.getPassButton(), gamePageButton.passState, gameEnabled && !markingDead},
+            {gamePageButton.getFinishButton(), gamePageButton.finishState, gameEnabled && markingDead},
             {gamePageButton.getUndoButton(), gamePageButton.undoState, gameEnabled && game.canUndo()},
             {gamePageButton.getRedoButton(), gamePageButton.redoState, gameEnabled && game.canRedo()},
-            {gamePageButton.getResignButton(), gamePageButton.resignState, gameEnabled && !removingDead},
+            {gamePageButton.getResignButton(), gamePageButton.resignState, gameEnabled && !markingDead},
             {gamePageButton.getResetButton(), gamePageButton.resetState, gameEnabled},
             {gamePageButton.getPlayAgainButton(center), gamePageButton.playAgainState, resultEnabled},
             {gamePageButton.getResultModeButton(center), gamePageButton.resultModeState, resultEnabled},
@@ -110,8 +109,7 @@ int main() {
             game.captureNotification.updateNotice(game.getBoard());
         }
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
-            !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0 &&
-            !game.getBoard().isRemovingDead()) {
+            !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
@@ -126,8 +124,7 @@ int main() {
             }
             if (screen == Screen::Playing &&
                 !saveSlotDialog.isOpen() &&
-                game.getBoard().isGameOver() < 0 &&
-                !game.getBoard().isRemovingDead()) {
+                game.getBoard().isGameOver() < 0) {
                 const PlayerConfig& currentPlayer =
                     game.getBoard().getTurn() == Turn::Black
                         ? game.blackPlayer : game.whitePlayer;
@@ -235,10 +232,11 @@ int main() {
             else if (screen == Screen::Playing) {
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonPressed>()) {
                     if (mouse->button == sf::Mouse::Button::Left &&
-                        game.getBoard().isGameOver() < 0 && window.hasFocus()) {
+                        (game.getBoard().isGameOver() < 0 || game.isMarkingDead()) &&
+                        window.hasFocus()) {
                         const auto pos = window.mapPixelToCoords(mouse->position);
                         const bool overButton = gamePageButton.isBackButtonClick(pos) ||
-                            (game.getBoard().isRemovingDead() &&
+                            (game.isMarkingDead() &&
                              gamePageButton.getFinishButton().contains(pos)) ||
                             gamePageButton.isSaveGameButtonClick(pos) ||
                             gamePageButton.isPassButtonClick(pos) ||
@@ -251,7 +249,7 @@ int main() {
                 }
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonReleased>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        if (game.getBoard().isGameOver() >= 0) {
+                        if (game.getBoard().isGameOver() >= 0 && !game.isMarkingDead()) {
                             if (gamePageButton.playAgainState.clicked) {
                                 game.reset();
                             }
@@ -275,7 +273,7 @@ int main() {
                         }
 
                         else if (gamePageButton.finishState.clicked) {
-                            game.confirmDeadRemoval();
+                            game.confirmDead();
                         }
 
                         else if (gamePageButton.passState.clicked) {

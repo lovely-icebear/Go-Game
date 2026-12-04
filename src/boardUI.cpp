@@ -180,7 +180,7 @@ void BoardUI::draw(sf::RenderWindow& window) const {
                 : &whiteStoneTexture);
 
             window.draw(stone);
-            if (game.getBoard().isDead(i, j)) {
+            if (game.isDead(i, j)) {
                 const sf::Vector2f center = stone.getPosition();
                 for (float angle : {45.f, -45.f}) {
                     sf::RectangleShape cross({radius * 1.4f, 3.f});
@@ -227,8 +227,7 @@ void BoardUI::drawHoverStone(sf::RenderWindow& window) const {
     const Board& board = game.getBoard();
     const int n = board.getSize();
 
-    if (n < 2 || !window.hasFocus() || board.isGameOver() != -1 ||
-        board.isRemovingDead())
+    if (n < 2 || !window.hasFocus() || board.isGameOver() != -1)
         return;
 
     const bool isBlack = board.getTurn() == Turn::Black;
@@ -301,10 +300,13 @@ MoveResult BoardUI::handleClick(const sf::RenderWindow& window, sf::Vector2i pix
     if (dx * dx + dy * dy > radius * radius)
         return MoveResult::OutOfBounds;
 
-    // Execute move
-    if (game.getBoard().isRemovingDead()) {
-        return game.toggleDeadGroup(r, c)
-            ? MoveResult::Success : MoveResult::Occupied;
+    if (game.isMarkingDead()) {
+        if (game.getBoard().at(r, c) == Piece::Empty)
+            return MoveResult::Occupied;
+        game.toggleDead(r, c);
+        return MoveResult::Success;
     }
+
+    // Execute move
     return game.play(r, c);
 }
