@@ -12,7 +12,7 @@ void Game::record(int r, int c) {
 }
 
 void Game::pass() {
-    if (board.isGameOver() != -1 || board.isRemovingDead()) return;
+    if (board.isGameOver() != -1) return;
     while (!redoStack.empty()) redoStack.pop(); 
     undoStack.push(board);   
     record(-1, -1);
@@ -24,17 +24,9 @@ void Game::resign() {
     board.resign();
 }
 
-bool Game::toggleDeadGroup(int r, int c) {
-    return board.toggleDeadGroup(r, c);
-}
-
-void Game::confirmDeadRemoval() {
-    board.confirmDeadRemoval();
-}
-
 MoveResult Game::play(int r, int c) {
     Game::noticeRemainTime = Game::noticeTime * 60;
-    if (board.isGameOver() != -1 || board.isRemovingDead()) return Game::lastMoveState = MoveResult::Occupied;
+    if (board.isGameOver() != -1) return Game::lastMoveState = MoveResult::Occupied;   // SUA: van da ket thuc
     MoveResult result = board.checkMove(r, c);             
     if (result != MoveResult::Success) return Game::lastMoveState = result;   
     undoStack.push(board); 
@@ -58,7 +50,7 @@ static const PlayerConfig& currentConfig(const Board& board, const PlayerConfig&
 }
 
 bool Game::isAITurn() const {
-    if (board.isGameOver() != -1 || board.isRemovingDead()) return false;
+    if (board.isGameOver() != -1) return false;
     return currentConfig(board, blackPlayer, whitePlayer).type == PlayerType::AI;
 }
 
@@ -135,7 +127,7 @@ static std::string configToString(const PlayerConfig& player) {
 }
 
 bool Game::saveToFile(const std::string& path) {
-    if (board.isRemovingDead()) return false;
+    if (isMarkingDead()) return false;
     std::string tmp = path + ".tmp";              // save to a temp file
     {
         std::ofstream out(tmp);

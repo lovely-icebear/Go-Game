@@ -95,7 +95,6 @@ void Board::makeMove(int r, int c) {
 }
 
 MoveResult Board::checkMove(int r, int c) const {
-    if (gameOver || removingDead) return MoveResult::Occupied;
     if (!inBounds(r, c)) return MoveResult::OutOfBounds;
     if (isOccupied(r, c)) return MoveResult::Occupied;
     if (r == KO_row && c == KO_col) return MoveResult::KO;
@@ -149,19 +148,14 @@ Cell Board::getLastMove() const {
 }
 
 void Board::pass() {
-    if (gameOver || removingDead) return;
     lastMove = {-1, -1};
     KO_row = KO_col = -1;                
     turn = (turn == Turn::Black) ? Turn::White : Turn::Black;
     passCount++;
-    if (passCount >= 2) {
-        removingDead = true;
-        deadStones.assign(size, std::vector<bool>(size, false));
-    }
+    if (passCount >= 2) gameOver = true;
 }
 
 void Board::resign() {
-    removingDead = false;
     winner = (turn == Turn::Black ? 1 : 0);
     gameOver = true;
 }
@@ -174,38 +168,6 @@ int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
 
 int Board::getPass() const {
     return passCount;
-}
-
-bool Board::isRemovingDead() const {
-    return removingDead;
-}
-
-bool Board::isDead(int r, int c) const {
-    return removingDead && inBounds(r, c) && deadStones[r][c];
-}
-
-bool Board::toggleDeadGroup(int r, int c) {
-    if (!removingDead || !inBounds(r, c) || grid[r][c] == Piece::Empty)
-        return false;
-    const bool marked = !deadStones[r][c];
-    for (const Cell& cell : getGroup(r, c))
-        deadStones[cell.row][cell.col] = marked;
-    return true;
-}
-
-void Board::confirmDeadRemoval() {
-    if (!removingDead) return;
-    for (int r = 0; r < size; ++r) {
-        for (int c = 0; c < size; ++c) {
-            if (!deadStones[r][c]) continue;
-            if (grid[r][c] == Piece::White) ++blackCaptured;
-            else if (grid[r][c] == Piece::Black) ++whiteCaptured;
-            grid[r][c] = Piece::Empty;
-        }
-    }
-    removingDead = false;
-    deadStones.clear();
-    gameOver = true;
 }
 
 void Board::removeStone(int r, int c) {

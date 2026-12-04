@@ -99,7 +99,7 @@ void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
     const Board& board = game.getBoard();
     const PlayerConfig& config = black ? game.blackPlayer : game.whitePlayer;
     const Piece piece = black ? Piece::Black : Piece::White;
-    const bool active = board.isGameOver() < 0 && !board.isRemovingDead() &&
+    const bool active = board.isGameOver() < 0 &&
         board.getTurn() == (black ? Turn::Black : Turn::White);
 
     // Keep the icon's space reserved even when this player is not active.
@@ -118,12 +118,17 @@ void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
                   position + sf::Vector2f{80.f, 27.f}, cream, 159.f);
     // The third information line at y + 67 is intentionally left blank.
 
-    const double pieces = board.getPiece(piece);
-    const double territory = board.getTerritory(piece);
-    const double total = board.getScore(player);
+    double pieces = board.getPiece(piece);
     // Read the komi contribution from the existing total, avoiding a second
     // hard-coded scoring rule in the UI.
-    const double komi = total - pieces - territory;
+    const double komi = board.getScore(player) - pieces - board.getTerritory(piece);
+    const double total = game.previewScore(player);
+    if (game.isMarkingDead()) {
+        for (int r = 0; r < board.getSize(); ++r)
+            for (int c = 0; c < board.getSize(); ++c)
+                if (board.at(r, c) == piece && game.isDead(r, c)) --pieces;
+    }
+    const double territory = total - pieces - komi;
     const std::array<const char*, 3> labels{{"P", "T", "K"}};
     const std::array<double, 3> values{{pieces, territory, komi}};
     const std::array<float, 3> centers{{48.f, 124.f, 198.f}};
@@ -163,7 +168,7 @@ void drawPlaying(
     drawBackButton(window, gamePageButton.getBackButton(), gamePageButton.backState);
     drawIconButton(window, gamePageButton.getPassButton(), passTexture,
                    gamePageButton.passState);
-    if (ui.game.getBoard().isRemovingDead()) {
+    if (ui.game.isMarkingDead()) {
         drawText(window, font, "Select dead groups", 24, {872.f, 440.f});
         drawText(window, font, "Click again to unmark", 20, {872.f, 475.f});
         drawText(window, font, "Press FINISH to confirm", 20, {872.f, 510.f});
@@ -197,7 +202,9 @@ void drawPlaying(
         ui.game.captureNotification.updateRemainTime();
     }
 
-    drawGameResultPanel(window, font, ui.game.getBoard(), gamePageButton);
+    if (!ui.game.isMarkingDead()) {
+        drawGameResultPanel(window, font, ui.game.getBoard(), gamePageButton);
+    }
 }
 
 void drawGameResultPanel(
