@@ -206,4 +206,6 @@ void Board::confirmDeadRemoval() {
     removingDead = false;
     deadStones.clear();
     gameOver = true;
+void Board::removeStone(int r, int c) {
+    grid[r][c] = Piece::Empty;
 }

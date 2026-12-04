@@ -17,6 +17,7 @@ void Game::pass() {
     undoStack.push(board);   
     record(-1, -1);
     board.pass();
+    if (board.isGameOver() != -1) startMarking();      // THEM: het van -> sang pha chon quan chet
 }
 
 void Game::resign() {
@@ -91,6 +92,7 @@ bool Game::singleUndo() {
     board = undoStack.top();                    
     undoStack.pop();
     currentMove--;
+    stopMarking();                                      // THEM: quay lai van dang choi
     return true;
 }
 
@@ -108,6 +110,8 @@ bool Game::singleRedo() {
     board = redoStack.top();                   
     redoStack.pop();
     currentMove++;
+    stopMarking();
+    if (board.isGameOver() != -1) startMarking();      // THEM: redo lai nuoc pass cuoi -> chon quan chet lai
     return true;
 }
 
@@ -119,13 +123,6 @@ bool Game::redo() {
     return true;
 }
 
-static std::string configToString(const PlayerConfig& p) {
-    std::string type = (p.type == PlayerType::AI) ? "AI" : "Human";
-    std::string level = (p.difficulty == AIDifficulty::Easy) ? "Easy"
-                      : (p.difficulty == AIDifficulty::Medium) ? "Medium" : "Hard";
-    return type + " " + level;
-}
- 
 bool Game::saveToFile(const std::string& path) {
     if (board.isRemovingDead()) return false;
     std::string tmp = path + ".tmp";              // save to a temp file
@@ -203,35 +200,22 @@ static bool readPlayer(std::ifstream& in, const std::string& key, PlayerConfig& 
     else if (w[2] == "Hard")   p.difficulty = AIDifficulty::Hard;
     else return false;
     return true;
+    std::ofstream out(path);
+    if (!out) return false;
+    out << boardSize << "\n";
+    out << (int)blackPlayer.type << " " << (int)blackPlayer.difficulty << "\n";
+    out << (int)whitePlayer.type << " " << (int)whitePlayer.difficulty << "\n";
+    out << move.size() << " " << currentMove << "\n";
+    for (const Cell& m : move) out << m.row << " " << m.col << "\n";
+    return (bool)out;
 }
 
 bool Game::loadFromFile(const std::string& path) {
     std::ifstream in(path);
-    if (!in) return false;                                  
-    int version, size, count, cur;
-    if (!readKeyValue(in, "GOSAVE", version) || (version != 1)) return false;
-    if (!readKeyValue(in, "SIZE", size) || size < 2 || size > 19) return false;
+    if (!in) return false;
 
-    PlayerConfig black, white;
-    if (!readPlayer(in, "BLACK", black)) return false;
-    if (!readPlayer(in, "WHITE", white)) return false;
-    if (!readKeyValue(in, "MOVES", count) || count < 0 || count > 10000) return false;
-
-    std::vector<Cell> list;
-    std::vector<std::string> w;
-    for (int i = 0; i < count; i++) {
-        if (!nextLine(in, w)) return false;                  
-        if (w.size() == 1 && w[0] == "PASS") {
-            list.push_back({-1, -1});
-        } else {
-            int r, c;
-            if (w.size() != 2 || !parseInt(w[0], r) || !parseInt(w[1], c)) return false;
-            if (r < 0 || c < 0 || r >= size || c >= size) return false;   
-            list.push_back({r, c});
-        }
-    }
-    if (!readKeyValue(in, "CURRENT", cur) || cur < 0 || cur > count) return false;
-    if (nextLine(in, w)) return false;                       
+    int size, bType, bLevel, wType, wLevel, count, cur;
+    if (!(in >> size >> bType >> bLevel >> wType >> wLevel >> count >> cur)) return false;
 
     Game g(size);
     for (const Cell& m : list) {
@@ -241,18 +225,23 @@ bool Game::loadFromFile(const std::string& path) {
         } else if (g.play(m.row, m.col) != MoveResult::Success) {
             return false;                                   
         }
+    for (int i = 0; i < count; i++) {
+        int r, c;
+        if (!(in >> r >> c)) return false;
+        if (r == -1) g.pass();
+        else if (g.play(r, c) != MoveResult::Success) return false;
     }
-    for (int i = 0; i < count - cur; i++) g.undo();          
+    for (int i = 0; i < count - cur; i++) g.undo();       
 
-    g.blackPlayer = black;                                   
-    g.whitePlayer = white;
-    g.lastMoveState = MoveResult::Success;                  
+    g.blackPlayer = {(PlayerType)bType, (AIDifficulty)bLevel};
+    g.whitePlayer = {(PlayerType)wType, (AIDifficulty)wLevel};
+    g.lastMoveState = MoveResult::Success;
     g.noticeRemainTime = 0;
-
+    g.stopMarking();                                   
+    if (g.board.isGameOver() != -1) g.startMarking();
     *this = g;
     return true;
 }
-/* END LOAD FILE */
 
 void Game::reset() {
     board = Board(boardSize);
@@ -262,6 +251,7 @@ void Game::reset() {
     noticeRemainTime = 0;
     move.clear();
     currentMove = 0;                                     
+    stopMarking();                                      // THEM
 }
  
 const Board& Game::getBoard() const { return board; }
@@ -307,4 +297,52 @@ bool Game::canUndo() {
 
 bool Game::canRedo() {
     return !redoStack.empty();
+}
+
+void Game::startMarking() {
+    int n = board.getSize();
+    markingDead = true;
+    dead.assign(n, std::vector<bool>(n, false));        
+}
+
+void Game::stopMarking() {
+    markingDead = false;
+    dead.clear();
+}
+
+bool Game::isMarkingDead() const {
+    return markingDead;
+}
+
+void Game::toggleDead(int r, int c) {
+    if (!markingDead) return;
+    if (r < 0 || c < 0 || r >= board.getSize() || c >= board.getSize()) return;
+    if (board.at(r, c) == Piece::Empty) return;
+
+    bool newState = !dead[r][c];
+    for (const Cell& p : board.getGroup(r, c)) dead[p.row][p.col] = newState;
+}
+
+bool Game::isDead(int r, int c) const {
+    return markingDead && dead[r][c];
+}
+
+double Game::previewScore(Player p) const {
+    Board copy = board;
+    if (markingDead) {
+        int n = board.getSize();
+        for (int r = 0; r < n; r++)
+            for (int c = 0; c < n; c++)
+                if (dead[r][c]) copy.removeStone(r, c);
+    }
+    return copy.getScore(p);
+}
+
+void Game::confirmDead() {
+    if (!markingDead) return;
+    int n = board.getSize();
+    for (int r = 0; r < n; r++)
+        for (int c = 0; c < n; c++)
+            if (dead[r][c]) board.removeStone(r, c);
+    stopMarking();
 }
