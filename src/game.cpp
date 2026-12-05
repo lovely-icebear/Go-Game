@@ -89,7 +89,8 @@ bool Game::singleUndo() {
 }
 
 bool Game::undo() {
-    if (whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) { 
+    if ((whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) ||
+        (blackPlayer.type == PlayerType::AI && board.getTurn() == Turn::White)) {
         if (!singleUndo()) return false;
         if (!singleUndo()) return false;
     } else return singleUndo();
@@ -108,7 +109,8 @@ bool Game::singleRedo() {
 }
 
 bool Game::redo() {
-    if (whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) { 
+    if ((whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) ||
+        (blackPlayer.type == PlayerType::AI && board.getTurn() == Turn::White)) {
         if (!singleRedo()) return false;
         if (!singleRedo()) return false;
     } else return singleRedo();
