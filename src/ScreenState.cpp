@@ -1,4 +1,5 @@
 #include "screenState.h"
+#include <SFML/Audio.hpp>
 #include <algorithm>
 #include <stdexcept>
 
@@ -26,6 +27,13 @@ bool handleButtonEvent(
             state.hovered = bounds.contains(window.mapPixelToCoords(mouse->position));
             const bool clicked = state.pressed && state.hovered;
             state.pressed = false;
+            if (clicked) {
+                static sf::SoundBuffer clickBuffer;
+                static const bool clickSoundLoaded =
+                    clickBuffer.loadFromFile("assets/sounds/ui-click.wav");
+                static sf::Sound clickSound(clickBuffer);
+                if (clickSoundLoaded) clickSound.play();
+            }
             return clicked;
         }
     }
@@ -45,7 +53,15 @@ void updateButtonState(
     }
 
     const auto mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+    const bool wasHovered = state.hovered;
     state.hovered = bounds.contains(mousePos);
+    if (state.hovered && !wasHovered) {
+        static sf::SoundBuffer hoverBuffer;
+        static const bool hoverSoundLoaded =
+            hoverBuffer.loadFromFile("assets/sounds/ui-hover.wav");
+        static sf::Sound hoverSound(hoverBuffer);
+        if (hoverSoundLoaded) hoverSound.play();
+    }
     if (!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
         state.pressed = false;
     }

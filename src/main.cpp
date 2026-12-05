@@ -1,4 +1,5 @@
 #include <iostream>
+#include <SFML/Audio.hpp>
 using namespace std;
 
 #include "constants.h"
@@ -11,6 +12,7 @@ using namespace std;
 #include "game.h"
 #include "SaveSlotDialog.h"
 #include "ConfirmDialog.h"
+#include "RuleDialog.h"
 
 GameMode gameMode = GameMode::Null;
 
@@ -21,6 +23,15 @@ int main() {
     );
 
     window.setFramerateLimit(FrameRate);
+
+    sf::Music backgroundMusic;
+    if (backgroundMusic.openFromFile("assets/sounds/music.wav")) {
+        backgroundMusic.setLooping(true);
+        backgroundMusic.setVolume(30.f);
+        backgroundMusic.play();
+    } else {
+        std::cerr << "Cannot load background music\n";
+    }
 
     sf::Texture backgroundTexture;
     if (!backgroundTexture.loadFromFile("assets/backgrounds/moss-mountains.png")) {
@@ -53,12 +64,45 @@ int main() {
     Game game(9);
     BoardUI ui(game);
 
+    sf::SoundBuffer placeStoneBuffer;
+    const bool placeStoneSoundLoaded =
+        placeStoneBuffer.loadFromFile("assets/sounds/place-stone-01.wav");
+    if (!placeStoneSoundLoaded) {
+        std::cerr << "Cannot load stone placement sound\n";
+    }
+    sf::Sound placeStoneSound(placeStoneBuffer);
+
+    sf::SoundBuffer captureBuffer;
+    const bool captureSoundLoaded =
+        captureBuffer.loadFromFile("assets/sounds/capture.wav");
+    if (!captureSoundLoaded) {
+        std::cerr << "Cannot load capture sound\n";
+    }
+    sf::Sound captureSound(captureBuffer);
+
+    const auto playMoveSounds = [&](int capturedBefore) {
+        if (placeStoneSoundLoaded) placeStoneSound.play();
+        const Board& board = game.getBoard();
+        if (captureSoundLoaded &&
+            board.blackCaptured + board.whiteCaptured > capturedBefore) {
+            captureSound.play();
+        }
+    };
+
     HomePageButton homeButton;
     ModeSelectButton modeSelectButton;
     GamePageButton gamePageButton;
     SaveSlotDialog saveSlotDialog;
     ConfirmDialog confirmDialog;
+    RuleDialog ruleDialog;
+    ButtonState ruleButtonState;
     ConfirmKind pendingConfirmation = ConfirmKind::Closed;
+
+    const auto ruleButtonBounds = [&]() -> sf::FloatRect {
+        const auto& view = window.getView();
+        return {view.getCenter() + view.getSize() / 2.f - sf::Vector2f{89.f, 89.f},
+                {65.f, 65.f}};
+    };
 
     const auto isAITurn = [&]() {
         if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0) return false;
@@ -69,7 +113,7 @@ int main() {
 
     const auto buttonBindings = [&](bool blocked) -> std::vector<ButtonBinding> {
         const bool enabled = !blocked && !isAITurn() &&
-            !confirmDialog.isOpen() && !saveSlotDialog.isOpen();
+            !confirmDialog.isOpen() && !saveSlotDialog.isOpen() && !ruleDialog.isOpen();
         const bool homeEnabled = enabled && screen == Screen::Home;
         const bool modeEnabled = enabled && screen == Screen::ModeSelect;
         const bool markingDead = game.isMarkingDead();
@@ -79,6 +123,8 @@ int main() {
             game.getBoard().isGameOver() >= 0 && !markingDead;
         const auto center = window.getView().getCenter();
         return {
+            {ruleButtonBounds(), ruleButtonState,
+             !ruleDialog.isOpen() && !confirmDialog.isOpen() && !saveSlotDialog.isOpen()},
             {homeButton.getModeButton(), homeButton.modeState, homeEnabled},
             {modeSelectButton.getBoardSizeButton(), modeSelectButton.boardSizeState, modeEnabled && gameMode != GameMode::AImode},
             {modeSelectButton.getTwoPlayersModeButton(), modeSelectButton.twoPlayersState, modeEnabled && gameMode == GameMode::Null},
@@ -110,12 +156,18 @@ int main() {
             game.captureNotification.updateNotice(game.getBoard());
         }
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
-            !confirmDialog.isOpen() && game.getBoard().isGameOver() < 0) {
+            !confirmDialog.isOpen() && !ruleDialog.isOpen() &&
+            game.getBoard().isGameOver() < 0) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
                 blockInputThisFrame = true;
-                game.aiMove();
+                const Board& board = game.getBoard();
+                const int capturedBefore = board.blackCaptured + board.whiteCaptured;
+                if (game.aiMove() == MoveResult::Success &&
+                    game.getBoard().getLastMove().row >= 0) {
+                    playMoveSounds(capturedBefore);
+                }
             }
         }
         while (const auto event = window.pollEvent()) {
@@ -136,6 +188,17 @@ int main() {
             }
 
             handleButtonsEvent(*event, window, buttonBindings(blockInputThisFrame));
+
+            if (ruleDialog.isOpen()) {
+                blockInputThisFrame = true;
+                ruleDialog.handleEvent(*event, window);
+                continue;
+            }
+            if (ruleButtonState.clicked) {
+                ruleDialog.open(font);
+                blockInputThisFrame = true;
+                continue;
+            }
 
             if (confirmDialog.isOpen()) {
                 blockInputThisFrame = true;
@@ -240,7 +303,8 @@ int main() {
                         (game.getBoard().isGameOver() < 0 || game.isMarkingDead()) &&
                         window.hasFocus()) {
                         const auto pos = window.mapPixelToCoords(mouse->position);
-                        const bool overButton = gamePageButton.isBackButtonClick(pos) ||
+                        const bool overButton = ruleButtonBounds().contains(pos) ||
+                            gamePageButton.isBackButtonClick(pos) ||
                             (game.isMarkingDead() &&
                              gamePageButton.getFinishButton().contains(pos)) ||
                             gamePageButton.isSaveGameButtonClick(pos) ||
@@ -249,7 +313,13 @@ int main() {
                             gamePageButton.isRedoButtonClick(pos) ||
                             gamePageButton.isResignButtonClick(pos) ||
                             gamePageButton.isResetButtonClick(pos);
-                        if (!overButton) ui.handleClick(window, mouse->position);
+                        const Board& board = game.getBoard();
+                        const int capturedBefore = board.blackCaptured + board.whiteCaptured;
+                        if (!overButton &&
+                            ui.handleClick(window, mouse->position) == MoveResult::Success &&
+                            !game.isMarkingDead()) {
+                            playMoveSounds(capturedBefore);
+                        }
                     }
                 }
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonReleased>()) {
@@ -312,6 +382,7 @@ int main() {
         updateButtons(window, buttonBindings(blockInputThisFrame));
         confirmDialog.updateButtonStates(window);
         saveSlotDialog.updateButtonStates(window, !confirmDialog.isOpen());
+        ruleDialog.updateButtonStates(window);
 
         window.clear();
         window.draw(backgroundSprite);
@@ -323,12 +394,14 @@ int main() {
         }
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
-            if (!saveSlotDialog.isOpen() && !confirmDialog.isOpen()) {
+            if (!saveSlotDialog.isOpen() && !confirmDialog.isOpen() && !ruleDialog.isOpen()) {
                 ui.drawHoverStone(window);
             }
         }
+        drawRuleButton(window, ruleButtonBounds(), ruleButtonState);
         saveSlotDialog.draw(window, font);
         confirmDialog.draw(window, font);
+        ruleDialog.draw(window, font);
         window.display();
     }
 
