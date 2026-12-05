@@ -46,6 +46,7 @@ public:
     void pass();
     int isGameOver() const;
     int getPass() const;
+    bool hasResigned() const;          // true if the game ended by resignation
     int getTerritory(Piece playerPiece) const;
     int getPiece(Piece playerPiece) const;
     std::vector<Cell> getGroup(int r, int c) const;
