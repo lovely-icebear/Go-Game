@@ -144,7 +144,7 @@ bool Game::saveToFile(const std::string& path) {
             else             out << m.row << " " << m.col << "\n";
         }
         out << "CURRENT " << currentMove << "\n";
-        if (!out) return false;
+        if (!out) { out.close(); std::remove(tmp.c_str()); return false; }
     }
     std::remove(path.c_str());
     return std::rename(tmp.c_str(), path.c_str()) == 0; // rename the file
@@ -211,23 +211,51 @@ bool Game::loadFromFile(const std::string& path) {
     std::ifstream in(path);
     if (!in) return false;
 
-    int size, bType, bLevel, wType, wLevel, count, cur;
-    if (!(in >> size >> bType >> bLevel >> wType >> wLevel >> count >> cur)) return false;
+    std::vector<std::string> w;
+    // Header: "GOSAVE 1"
+    if (!nextLine(in, w) || w.size() != 2 || w[0] != "GOSAVE" || w[1] != "1") return false;
 
+    int size, count, cur;
+    if (!readKeyValue(in, "SIZE", size)) return false;
+    if (size != 9 && size != 13 && size != 19) return false;
+
+    PlayerConfig black, white;
+    if (!readPlayer(in, "BLACK", black)) return false;
+    if (!readPlayer(in, "WHITE", white)) return false;
+
+    if (!readKeyValue(in, "MOVES", count)) return false;
+    if (count < 0 || count > size * size * 4) return false;
+
+    // Replay with both sides Human so nothing depends on the AI settings.
     Game g(size);
     for (int i = 0; i < count; i++) {
-        int r, c;
-        if (!(in >> r >> c)) return false;
-        if (r == -1) g.pass();
-        else if (g.play(r, c) != MoveResult::Success) return false;
+        if (!nextLine(in, w)) return false;
+        if (w.size() == 1 && w[0] == "PASS") {
+            if (g.board.isGameOver() != -1) return false;
+            g.pass();
+        } else {
+            int r, c;
+            if (w.size() != 2 || !parseInt(w[0], r) || !parseInt(w[1], c)) return false;
+            if (g.play(r, c) != MoveResult::Success) return false;
+        }
     }
-    for (int i = 0; i < count - cur; i++) g.undo();       
 
-    g.blackPlayer = {(PlayerType)bType, (AIDifficulty)bLevel};
-    g.whitePlayer = {(PlayerType)wType, (AIDifficulty)wLevel};
+    if (!readKeyValue(in, "CURRENT", cur)) return false;
+    if (cur < 0 || cur > count) return false;
+
+    // Step back one move at a time; undo() would skip 2 moves in PvAI.
+    for (int i = 0; i < count - cur; i++)
+        if (!g.singleUndo()) return false;
+
+    g.blackPlayer = black;
+    g.whitePlayer = white;
     g.lastMoveState = MoveResult::Success;
     g.noticeRemainTime = 0;
-    g.stopMarking();                                   
+    // Sync capture counters so no "captures N stones" notice pops up after loading.
+    g.captureNotification = CaptureNotification();
+    g.captureNotification.blackCaptured = g.board.blackCaptured;
+    g.captureNotification.whiteCaptured = g.board.whiteCaptured;
+    g.stopMarking();
     if (g.board.isGameOver() != -1) g.startMarking();
     *this = g;
     return true;
@@ -241,7 +269,7 @@ void Game::reset() {
     noticeRemainTime = 0;
     move.clear();
     currentMove = 0;                                     
-    stopMarking();                                      // THEM
+    stopMarking();                                      
 }
  
 const Board& Game::getBoard() const { return board; }
