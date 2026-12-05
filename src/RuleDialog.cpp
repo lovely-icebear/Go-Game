@@ -50,7 +50,7 @@ sf::String wrapRules(const sf::String& source, const sf::Font& font, float width
 
 void drawRuleButton(sf::RenderWindow& window, sf::FloatRect bounds,
                     const ButtonState& state) {
-    static const sf::Texture texture = loadRuleTexture("assets/ui/RulesButton.png");
+    static const sf::Texture texture = loadRuleTexture("assets/ui/RulesButton-closed.png");
     drawIconButton(window, bounds, texture, state);
 }
 
