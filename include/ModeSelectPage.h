@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include "screenState.h"
+#include "SaveSlotDialog.h"
 #include <string>
 
 const int nBoardSize = 3;
@@ -167,3 +168,11 @@ void setEasyAIMode(Game & game, Turn humanColor = Turn::Black);
 void setMediumAIMode(Game & game, Turn humanColor = Turn::Black);
 
 void setHardAIMode(Game & game, Turn humanColor = Turn::Black);
+
+// Handles a left-button release on the mode-select screen (moved out of main.cpp).
+void handleModeSelectRelease(
+    ModeSelectButton& modeSelectButton,
+    Game& game,
+    Screen& screen,
+    SaveSlotDialog& saveSlotDialog
+);

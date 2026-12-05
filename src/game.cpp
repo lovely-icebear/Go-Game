@@ -3,7 +3,8 @@
 #include <fstream>     
 #include <cstdio>  
 
-Game::Game(int boardSize) : boardSize(boardSize), board(boardSize), currentMove(0), captureNotification() {}   
+// Initialise members in declaration order (avoids -Wreorder).
+Game::Game(int boardSize) : captureNotification(), boardSize(boardSize), board(boardSize), currentMove(0) {}   
 
 void Game::record(int r, int c) {
     move.resize(currentMove);
@@ -20,7 +21,12 @@ void Game::pass() {
     if (board.isGameOver() != -1) startMarking();      // THEM: het van -> sang pha chon quan chet
 }
 
+// Resign is recorded in the history (as {-2,-2}) so it can be undone and saved.
 void Game::resign() {
+    if (board.isGameOver() != -1) return;
+    while (!redoStack.empty()) redoStack.pop();
+    undoStack.push(board);
+    record(-2, -2);
     board.resign();
 }
 
@@ -49,33 +55,46 @@ static const PlayerConfig& currentConfig(const Board& board, const PlayerConfig&
     return board.getTurn() == Turn::Black ? black : white;
 }
 
-bool Game::isAITurn() const {
-    if (board.isGameOver() != -1) return false;
+bool Game::isAIColorToMove() const {
     return currentConfig(board, blackPlayer, whitePlayer).type == PlayerType::AI;
 }
 
-MoveResult Game::aiMove() {
-    if (!isAITurn()) return lastMoveState = MoveResult::Occupied;
-    AIDifficulty level = currentConfig(board, blackPlayer, whitePlayer).difficulty;
+bool Game::isAITurn() const {
+    if (board.isGameOver() != -1) return false;
+    return isAIColorToMove();
+}
 
-    Cell position;
+AIDifficulty Game::currentDifficulty() const {
+    return currentConfig(board, blackPlayer, whitePlayer).difficulty;
+}
+
+int Game::getCurrentMove() const {
+    return currentMove;
+}
+
+// Pure computation: only reads the board, so it can run on a worker thread
+// (as long as that thread owns the AI object it uses).
+Cell Game::computeAIMove(AI& ai, const Board& board, AIDifficulty level) {
     switch (level) {
-        case AIDifficulty::Easy:
-            position = ai.chooseEasyMove(board);
-            break;
-        case AIDifficulty::Medium:
-            position = ai.chooseMediumMove(board);
-            break;
-        case AIDifficulty::Hard:
-            position = ai.chooseHardMove(board);
-            break;
+        case AIDifficulty::Easy:   return ai.chooseEasyMove(board);
+        case AIDifficulty::Medium: return ai.chooseMediumMove(board);
+        case AIDifficulty::Hard:   return ai.chooseHardMove(board);
     }
+    return {-1, -1};
+}
 
+MoveResult Game::applyAIMove(Cell position) {
+    if (!isAITurn()) return lastMoveState = MoveResult::Occupied;
     if (position.row == -1) {
         pass();
         return lastMoveState = MoveResult::Success;
     }
     return play(position.row, position.col);
+}
+
+MoveResult Game::aiMove() {
+    if (!isAITurn()) return lastMoveState = MoveResult::Occupied;
+    return applyAIMove(computeAIMove(ai, board, currentDifficulty()));
 }
  
 bool Game::singleUndo() {
@@ -88,12 +107,11 @@ bool Game::singleUndo() {
     return true;
 }
 
+// In PvAI keep stepping back until it is a human's turn again, so the AI does not
+// immediately replay. Returns true if at least one move was undone.
 bool Game::undo() {
-    if ((whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) ||
-        (blackPlayer.type == PlayerType::AI && board.getTurn() == Turn::White)) {
-        if (!singleUndo()) return false;
-        if (!singleUndo()) return false;
-    } else return singleUndo();
+    if (!singleUndo()) return false;
+    if (isAIColorToMove() && !undoStack.empty()) singleUndo();
     return true;
 }
  
@@ -104,16 +122,15 @@ bool Game::singleRedo() {
     redoStack.pop();
     currentMove++;
     stopMarking();
-    if (board.isGameOver() != -1) startMarking();      // THEM: redo lai nuoc pass cuoi -> chon quan chet lai
+    // redo of the final pass -> mark dead stones again (not after a resignation)
+    if (board.isGameOver() != -1 && !board.hasResigned()) startMarking();
     return true;
 }
 
+// Mirror of undo(): replay the AI's answer too, if it is in the redo history.
 bool Game::redo() {
-    if ((whitePlayer.type == PlayerType::AI && board.getTurn() == Turn::Black) ||
-        (blackPlayer.type == PlayerType::AI && board.getTurn() == Turn::White)) {
-        if (!singleRedo()) return false;
-        if (!singleRedo()) return false;
-    } else return singleRedo();
+    if (!singleRedo()) return false;
+    if (board.isGameOver() == -1 && isAIColorToMove() && !redoStack.empty()) singleRedo();
     return true;
 }
 
@@ -140,8 +157,9 @@ bool Game::saveToFile(const std::string& path) {
         out << "WHITE " << configToString(whitePlayer) << "\n";      
         out << "MOVES " << move.size() << "\n";
         for (const Cell& m : move) {
-            if (m.row == -1) out << "PASS\n";
-            else             out << m.row << " " << m.col << "\n";
+            if (m.row == -1)      out << "PASS\n";
+            else if (m.row == -2) out << "RESIGN\n";
+            else                  out << m.row << " " << m.col << "\n";
         }
         out << "CURRENT " << currentMove << "\n";
         if (!out) { out.close(); std::remove(tmp.c_str()); return false; }
@@ -233,6 +251,9 @@ bool Game::loadFromFile(const std::string& path) {
         if (w.size() == 1 && w[0] == "PASS") {
             if (g.board.isGameOver() != -1) return false;
             g.pass();
+        } else if (w.size() == 1 && w[0] == "RESIGN") {
+            if (g.board.isGameOver() != -1) return false;
+            g.resign();
         } else {
             int r, c;
             if (w.size() != 2 || !parseInt(w[0], r) || !parseInt(w[1], c)) return false;
@@ -256,7 +277,7 @@ bool Game::loadFromFile(const std::string& path) {
     g.captureNotification.blackCaptured = g.board.blackCaptured;
     g.captureNotification.whiteCaptured = g.board.whiteCaptured;
     g.stopMarking();
-    if (g.board.isGameOver() != -1) g.startMarking();
+    if (g.board.isGameOver() != -1 && !g.board.hasResigned()) g.startMarking();
     *this = g;
     return true;
 }

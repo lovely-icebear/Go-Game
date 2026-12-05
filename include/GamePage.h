@@ -2,7 +2,9 @@
 #include <SFML/Graphics.hpp>
 #include "boardUI.h"
 #include "screenState.h"
-#include <string.h>
+#include "SaveSlotDialog.h"
+#include "ConfirmDialog.h"
+#include <string>
 
 class GamePageButton {
 
@@ -184,4 +186,14 @@ void drawGameResultPanel(
     const sf::Font& font,
     const Board& board,
     const GamePageButton& gamePageButton
+);
+
+// Handles a left-button release on the game screen (moved out of main.cpp).
+void handleGamePageRelease(
+    GamePageButton& gamePageButton,
+    Game& game,
+    Screen& screen,
+    SaveSlotDialog& saveSlotDialog,
+    ConfirmDialog& confirmDialog,
+    ConfirmKind& pendingConfirmation
 );

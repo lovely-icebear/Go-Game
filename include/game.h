@@ -46,9 +46,14 @@ public:
 
     MoveResult play(int r, int c);   
     MoveResult easyAI();
-    MoveResult aiMove();
-    bool undo();               // return true if can roll back one move
-    bool redo();               // return true if can go up one move
+    MoveResult aiMove();                    // compute + play an AI move synchronously
+    MoveResult applyAIMove(Cell position);  // play a move computed elsewhere ({-1,-1} = pass)
+    static Cell computeAIMove(AI& ai, const Board& board, AIDifficulty level);
+    bool isAITurn() const;                  // game running and the side to move is an AI
+    AIDifficulty currentDifficulty() const; // difficulty of the side to move
+    int getCurrentMove() const;             // number of moves played (changes on every move/undo/redo)
+    bool undo();               // true if at least one move was rolled back
+    bool redo();               // true if at least one move was replayed
     void reset();              // new board
     void pass();
     void resign();
@@ -73,7 +78,7 @@ private:
     Board board;
     AI ai;
     void record(int r, int c);  
-    bool isAITurn() const;
+    bool isAIColorToMove() const;           // like isAITurn() but ignores game over
     bool singleUndo();
     bool singleRedo();
     std::stack<Board> undoStack;   
