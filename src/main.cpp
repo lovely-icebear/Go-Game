@@ -1,4 +1,5 @@
 #include <iostream>
+#include <SFML/Audio.hpp>
 using namespace std;
 
 #include "constants.h"
@@ -22,6 +23,15 @@ int main() {
     );
 
     window.setFramerateLimit(FrameRate);
+
+    sf::Music backgroundMusic;
+    if (backgroundMusic.openFromFile("assets/sounds/music.wav")) {
+        backgroundMusic.setLooping(true);
+        backgroundMusic.setVolume(30.f);
+        backgroundMusic.play();
+    } else {
+        std::cerr << "Cannot load background music\n";
+    }
 
     sf::Texture backgroundTexture;
     if (!backgroundTexture.loadFromFile("assets/backgrounds/moss-mountains.png")) {
@@ -53,6 +63,31 @@ int main() {
 
     Game game(9);
     BoardUI ui(game);
+
+    sf::SoundBuffer placeStoneBuffer;
+    const bool placeStoneSoundLoaded =
+        placeStoneBuffer.loadFromFile("assets/sounds/place-stone-01.wav");
+    if (!placeStoneSoundLoaded) {
+        std::cerr << "Cannot load stone placement sound\n";
+    }
+    sf::Sound placeStoneSound(placeStoneBuffer);
+
+    sf::SoundBuffer captureBuffer;
+    const bool captureSoundLoaded =
+        captureBuffer.loadFromFile("assets/sounds/capture.wav");
+    if (!captureSoundLoaded) {
+        std::cerr << "Cannot load capture sound\n";
+    }
+    sf::Sound captureSound(captureBuffer);
+
+    const auto playMoveSounds = [&](int capturedBefore) {
+        if (placeStoneSoundLoaded) placeStoneSound.play();
+        const Board& board = game.getBoard();
+        if (captureSoundLoaded &&
+            board.blackCaptured + board.whiteCaptured > capturedBefore) {
+            captureSound.play();
+        }
+    };
 
     HomePageButton homeButton;
     ModeSelectButton modeSelectButton;
@@ -127,7 +162,12 @@ int main() {
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
                 blockInputThisFrame = true;
-                game.aiMove();
+                const Board& board = game.getBoard();
+                const int capturedBefore = board.blackCaptured + board.whiteCaptured;
+                if (game.aiMove() == MoveResult::Success &&
+                    game.getBoard().getLastMove().row >= 0) {
+                    playMoveSounds(capturedBefore);
+                }
             }
         }
         while (const auto event = window.pollEvent()) {
@@ -273,7 +313,13 @@ int main() {
                             gamePageButton.isRedoButtonClick(pos) ||
                             gamePageButton.isResignButtonClick(pos) ||
                             gamePageButton.isResetButtonClick(pos);
-                        if (!overButton) ui.handleClick(window, mouse->position);
+                        const Board& board = game.getBoard();
+                        const int capturedBefore = board.blackCaptured + board.whiteCaptured;
+                        if (!overButton &&
+                            ui.handleClick(window, mouse->position) == MoveResult::Success &&
+                            !game.isMarkingDead()) {
+                            playMoveSounds(capturedBefore);
+                        }
                     }
                 }
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonReleased>()) {
