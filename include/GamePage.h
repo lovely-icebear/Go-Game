@@ -43,6 +43,10 @@ private:
         790.f, 90.f
     };
 
+    sf::Vector2f captureNotificationPos {
+        872.f, 450.f
+    };
+
     sf::Vector2f lastMoveStateNamePos {
         872.f, 400.f
     };
@@ -141,19 +145,6 @@ public:
         return saveGameButton;
     }
 
-    //Current Player
-    std::string getCurrentPlayerName(const BoardUI& ui) {
-        const std::string s = "Turn: ";
-        if (ui.game.getBoard().getTurn() == Turn::Black) {
-            return s + "Black";
-        }
-        else return s + "White";
-    }
-
-    sf::Vector2f getCurrentPlayerNamePosition() {
-        return currentPlayerNamePos;
-    }
-
     //Last Move State
     std::string getLastMoveStateName(const BoardUI& ui) {
         switch (ui.game.lastMoveState) {
@@ -173,6 +164,11 @@ public:
 
     sf::Vector2f getLastMoveStateNamePosition() {
         return lastMoveStateNamePos;
+    }
+
+    //Capture Notification
+    sf::Vector2f getCaptureNotificationPosition() {
+        return captureNotificationPos;
     }
 };
 

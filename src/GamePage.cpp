@@ -197,7 +197,7 @@ void drawPlaying(
             window, font,
             notice,
             24,
-            {gamePageButton.getCurrentPlayerNamePosition().x, gamePageButton.getCurrentPlayerNamePosition().y - 35.f}
+            {gamePageButton.getCaptureNotificationPosition().x, gamePageButton.getCaptureNotificationPosition().y}
         );
         ui.game.captureNotification.updateRemainTime();
     }
@@ -224,11 +224,23 @@ void drawGameResultPanel(
     overlay.setFillColor(sf::Color(0, 0, 0, 160));
     window.draw(overlay);
 
-    sf::RectangleShape panel({600.f, 300.f});
-    panel.setPosition(center - sf::Vector2f{300.f, 150.f});
-    panel.setFillColor(sf::Color(40, 50, 40));
-    panel.setOutlineColor(sf::Color(220, 190, 120));
-    panel.setOutlineThickness(2.f);
+    // Thay đường dẫn này bằng đường dẫn skin panel của bạn
+    sf::Texture panelTexture;
+    if (!panelTexture.loadFromFile("assets/ui/information-panel.png")) {
+        // Xử lý lỗi nếu cần
+        printf("Failed to load information panel texture\n");
+        return;
+    }
+
+    sf::Sprite panel(panelTexture);
+
+    // Đặt kích thước panel là 600x300
+    sf::Vector2u textureSize = panelTexture.getSize();
+    panel.setScale(
+        sf::Vector2f{800.f / textureSize.x, 400.f / textureSize.y}
+    );
+
+    panel.setPosition(center - sf::Vector2f{400.f, 200.f});
     window.draw(panel);
 
     drawText(window, font, "GAME OVER",

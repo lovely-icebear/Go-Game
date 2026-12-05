@@ -1,0 +1,14 @@
+- Board: Stones are placed on the intersections of the grid (9×9, 13x13 and 19x19). Black moves first, then players alternate.
+- Liberties: Empty points directly next to a stone (up, down, left, right). Connected stones of the same color form a group and can share liberties.
+- Capture: A move that leaves an enemy group with no liberties removes that group from the board.
+- Illegal moves: 
+	+ Outside the board or on an occupied point.
+	+ Suicide: leaving your own group with no liberties, unless the move captures enemy stones.
+	+ Ko: you cannot immediately recapture a single stone at the point where your stone was just taken. Play elsewhere first.
+- Pass and resign: You may pass instead of playing. Two passes in a row end the game. Resigning gives the win to the opponent.
+- Scoring: Your stones on the board + empty areas surrounded only by your stones. White gets +7.5 komi, so there are no draws. Capture dead stones before passing, because every stone left on the board counts as alive.
+- Controls: Undo, Redo, Reset, Save and Load are available at any time.
+- Computer opponent: Each side can be played by a human or by the computer. The computer has three levels:
+	+ Easy: plays almost at random. Good for learning the rules.
+	+ Medium: thinks one move ahead about how you might reply, but sometimes makes mistakes.
+	+ Hard: thinks several moves ahead and plays its best move every time.
