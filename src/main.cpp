@@ -20,7 +20,7 @@ GameMode gameMode = GameMode::Null;
 int main() {
     sf::RenderWindow window(
         sf::VideoMode({1280, 720}),
-        "Go Game"
+        utf8(tr(TextId::GameTitle))
     );
 
     window.setFramerateLimit(FrameRate);
@@ -55,7 +55,7 @@ int main() {
     );
 
     sf::Font font;
-    if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
+    if (!font.openFromFile("assets/fonts/NotoSansCJK-Regular.ttc")) {
         std::cerr << "Cannot load font\n";
         return 1;
     }
@@ -164,7 +164,13 @@ int main() {
         };
     };
 
+    Language displayedLanguage = currentLanguage;
     while (window.isOpen()) {
+        if (displayedLanguage != currentLanguage) {
+            window.setTitle(utf8(tr(TextId::GameTitle)));
+            if (ruleDialog.isOpen()) ruleDialog.open(font);
+            displayedLanguage = currentLanguage;
+        }
         bool blockInputThisFrame = false;
         if (screen == Screen::Playing) {
             game.captureNotification.updateRemainTime();

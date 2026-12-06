@@ -92,12 +92,17 @@ void drawText(
     const sf::Font& font,
     const std::string& str,
     unsigned int size,
-    sf::Vector2f position
+    sf::Vector2f position,
+    float maxWidth
 ) {
-    sf::Text text(font, str, size);
+    sf::Text text(font, utf8(str), size);
     text.setFillColor(sf::Color::White);
 
     sf::FloatRect bounds = text.getLocalBounds();
+    if (maxWidth > 0.f && bounds.size.x > maxWidth) {
+        const float scale = maxWidth / bounds.size.x;
+        text.setScale({scale, scale});
+    }
     text.setOrigin({
         bounds.position.x + bounds.size.x / 2.f,
         bounds.position.y + bounds.size.y / 2.f
@@ -154,7 +159,8 @@ void drawButton(
         font,
         label,
         24,
-        bounds.getCenter()
+        bounds.getCenter(),
+        bounds.size.x - 48.f
     );
 }
 

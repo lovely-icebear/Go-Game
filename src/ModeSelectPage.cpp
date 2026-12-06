@@ -38,7 +38,7 @@ void drawModeSelect(
     const ModeSelectButton& modeSelectButton
 ) {
     drawText(
-        window, font, "SELECT GAME MODE",
+        window, font, tr(TextId::SelectGameMode),
         50, {640.f, 180.f}
     );
 
@@ -46,45 +46,45 @@ void drawModeSelect(
         drawButton(
             window, font,
             modeSelectButton.getHumanColorButton(),
-            modeSelectButton.humanColor == Turn::Black ? "Human: Black" : "Human: White",
+            modeSelectButton.humanColor == Turn::Black ? tr(TextId::HumanBlack) : tr(TextId::HumanWhite),
             false, modeSelectButton.humanColorState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getEasyAIModeButton(),
-            "EASY", false, modeSelectButton.easyAIState
+            tr(TextId::Easy), false, modeSelectButton.easyAIState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getMediumAIModeButton(),
-            "MEDIUM", false, modeSelectButton.mediumAIState
+            tr(TextId::Medium), false, modeSelectButton.mediumAIState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getHardAIModeButton(),
-            "HARD", false, modeSelectButton.hardAIState
+            tr(TextId::Hard), false, modeSelectButton.hardAIState
         );
     }
     else {
         drawButton(
             window, font,
             modeSelectButton.getTwoPlayersModeButton(),
-            "PvP", false, modeSelectButton.twoPlayersState
+            tr(TextId::PvP), false, modeSelectButton.twoPlayersState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getAIModeButton(),
-            "PvAI", false, modeSelectButton.aiState
+            tr(TextId::PvAI), false, modeSelectButton.aiState
         );
 
         drawButton(
             window, font,
             modeSelectButton.getLoadGameButton(),
-            "Load Game", false, modeSelectButton.loadGameState
+            tr(TextId::LoadGame), false, modeSelectButton.loadGameState
         );
     }
 
@@ -95,7 +95,7 @@ void drawModeSelect(
             window,
             font,
             modeSelectButton.getBoardSizeButton(),
-            "Board Size: " + sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID],
+            tr(TextId::BoardSize, sBoardSize[modeSelectButton.boardSizeID] + "x" + sBoardSize[modeSelectButton.boardSizeID]),
             false, modeSelectButton.boardSizeState
         );
     }

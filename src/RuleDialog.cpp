@@ -86,21 +86,21 @@ std::vector<ButtonBinding> RuleDialog::buttons() {
 }
 
 void RuleDialog::open(const sf::Font& font) {
-    std::ifstream file("docs/Rule", std::ios::binary);
+    std::ifstream file(ruleFilePath(), std::ios::binary);
     std::string source;
     if (file) {
         source.assign(std::istreambuf_iterator<char>(file),
                       std::istreambuf_iterator<char>());
-        if (file.bad()) source = "Cannot read docs/Rule.";
-        else if (source.empty()) source = "No rules available in docs/Rule.";
+        if (file.bad()) source = tr(TextId::RulesReadFailed);
+        else if (source.empty()) source = tr(TextId::RulesEmpty);
     } else {
-        source = "Cannot open docs/Rule.";
+        source = tr(TextId::RulesOpenFailed);
     }
     for (std::size_t pos = 0; (pos = source.find('\t', pos)) != std::string::npos;) {
         source.replace(pos, 1, "    ");
         pos += 4;
     }
-    content = wrapRules(sf::String::fromUtf8(source.begin(), source.end()),
+    content = wrapRules(utf8(source),
                         font, body.size.x);
     const sf::Text text(font, content, textSize);
     const auto bounds = text.getLocalBounds();
@@ -188,7 +188,7 @@ void RuleDialog::draw(sf::RenderWindow& window, const sf::Font& font) const {
     sf::RectangleShape panel({panelWidth, panelHeight});
     panel.setTexture(&texture);
     window.draw(panel);
-    drawText(window, font, "RULE", 48, {panelWidth / 2.f, 100.f});
+    drawText(window, font, tr(TextId::Rules), 48, {panelWidth / 2.f, 100.f});
     drawBackButton(window, closeButton, closeState);
 
     auto clipped = view;

@@ -149,15 +149,15 @@ public:
     std::string getLastMoveStateName(const BoardUI& ui) {
         switch (ui.game.lastMoveState) {
             case MoveResult::Occupied:
-                return "Occupied";
+                return tr(TextId::Occupied);
             case MoveResult::KO:
-                return "KO";
+                return tr(TextId::Ko);
             case MoveResult::OutOfBounds:
-                return "Out of Bound";
+                return tr(TextId::OutOfBounds);
             case MoveResult::Success:
-                return "Success";
+                return tr(TextId::Success);
             case MoveResult::Suicide:
-                return "Suicide";
+                return tr(TextId::Suicide);
         }
         return "";
     }

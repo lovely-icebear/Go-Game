@@ -81,15 +81,15 @@ void ConfirmDialog::draw(
     std::string title;
     std::string message;
     if (kind == ConfirmKind::Reset) {
-        title = "RESET GAME?";
-        message = "Start a new game and discard the current game?";
+        title = tr(TextId::ResetTitle);
+        message = tr(TextId::ResetMessage);
     } else {
-        title = "RESIGN?";
-        message = "Resign and end the current game?";
+        title = tr(TextId::ResignTitle);
+        message = tr(TextId::ResignMessage);
     }
     drawText(window, font, title, 32, center + sf::Vector2f{0.f, -90.f});
-    drawText(window, font, message, 22, center + sf::Vector2f{0.f, -25.f});
+    drawText(window, font, message, 22, center + sf::Vector2f{0.f, -25.f}, 712.f);
 
-    drawButton(window, font, buttonBounds(0, center), "CONFIRM", false, buttonStates[0]);
-    drawButton(window, font, buttonBounds(1, center), "CANCEL", false, buttonStates[1]);
+    drawButton(window, font, buttonBounds(0, center), tr(TextId::Confirm), false, buttonStates[0]);
+    drawButton(window, font, buttonBounds(1, center), tr(TextId::Cancel), false, buttonStates[1]);
 }
