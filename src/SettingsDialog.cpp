@@ -1,4 +1,6 @@
 #include "SettingsDialog.h"
+#include "constants.h"
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -10,6 +12,10 @@ const std::array<const char*, 3> languageNames{"English", "Tiếng Việt", "中
 const sf::Color gold(227, 185, 87);
 const sf::Color cream(255, 239, 203);
 const sf::Color selectedText(36, 51, 27);
+const std::array<float*, 2> volumeValues{&BackgroundMusicVolume, &SoundEffectsVolume};
+const std::array<TextId, 2> volumeLabels{
+    TextId::BackgroundVolumeLabel, TextId::SoundEffectsLabel
+};
 
 sf::ConvexShape roundedRectangle(sf::FloatRect bounds) {
     constexpr std::size_t segments = 8;
@@ -93,6 +99,31 @@ sf::FloatRect SettingsDialog::languageButtonBounds(
             {140.f, 48.f}};
 }
 
+sf::FloatRect SettingsDialog::volumeTrackBounds(
+    std::size_t index, const sf::RenderWindow& window
+) const {
+    return {panelBounds(window).position +
+                sf::Vector2f{280.f, 224.f + static_cast<float>(index) * 60.f},
+            {412.f, 8.f}};
+}
+
+sf::FloatRect SettingsDialog::volumeThumbBounds(
+    std::size_t index, const sf::RenderWindow& window
+) const {
+    const auto track = volumeTrackBounds(index, window);
+    const float fraction = std::clamp(*volumeValues[index], 0.f, 100.f) / 100.f;
+    return {{track.position.x + fraction * track.size.x - 7.f, track.getCenter().y - 15.f},
+            {14.f, 30.f}};
+}
+
+void SettingsDialog::updateVolumeFromMouse(
+    std::size_t index, sf::Vector2f position, const sf::RenderWindow& window
+) {
+    const auto track = volumeTrackBounds(index, window);
+    const float fraction = (position.x - track.position.x) / track.size.x;
+    *volumeValues[index] = std::clamp(fraction, 0.f, 1.f) * 100.f;
+}
+
 std::vector<ButtonBinding> SettingsDialog::buttons(const sf::RenderWindow& window) {
     std::vector<ButtonBinding> bindings{
         {backButtonBounds(window), backState, opened}
@@ -105,12 +136,14 @@ std::vector<ButtonBinding> SettingsDialog::buttons(const sf::RenderWindow& windo
 
 void SettingsDialog::open() {
     opened = true;
+    draggingVolume.reset();
     backState = {};
     languageStates = {};
 }
 
 void SettingsDialog::close() {
     opened = false;
+    draggingVolume.reset();
     backState = {};
     languageStates = {};
 }
@@ -126,10 +159,51 @@ void SettingsDialog::handleEvent(const sf::Event& event,
     for (std::size_t i = 0; i < languageOptions.size(); ++i) {
         if (languageStates[i].clicked) currentLanguage = languageOptions[i];
     }
+
+    if (!window.hasFocus() || event.is<sf::Event::FocusLost>()) {
+        draggingVolume.reset();
+        return;
+    }
+    if (const auto* mouse = event.getIf<sf::Event::MouseButtonPressed>()) {
+        if (mouse->button == sf::Mouse::Button::Left) {
+            const auto position = window.mapPixelToCoords(mouse->position);
+            draggingVolume.reset();
+            for (std::size_t i = 0; i < volumeValues.size(); ++i) {
+                if (volumeTrackBounds(i, window).contains(position) ||
+                    volumeThumbBounds(i, window).contains(position)) {
+                    draggingVolume = i;
+                    updateVolumeFromMouse(i, position, window);
+                    break;
+                }
+            }
+        }
+    }
+    if (const auto* mouse = event.getIf<sf::Event::MouseMoved>()) {
+        if (draggingVolume) {
+            updateVolumeFromMouse(*draggingVolume, window.mapPixelToCoords(mouse->position), window);
+        }
+    }
+    if (const auto* mouse = event.getIf<sf::Event::MouseButtonReleased>()) {
+        if (mouse->button == sf::Mouse::Button::Left) {
+            if (draggingVolume) {
+                updateVolumeFromMouse(*draggingVolume, window.mapPixelToCoords(mouse->position), window);
+            }
+            draggingVolume.reset();
+        }
+    }
 }
 
 void SettingsDialog::updateButtonStates(const sf::RenderWindow& window) {
     updateButtons(window, buttons(window));
+    if (!opened || !window.hasFocus()) {
+        draggingVolume.reset();
+        return;
+    }
+    if (draggingVolume) {
+        updateVolumeFromMouse(*draggingVolume,
+            window.mapPixelToCoords(sf::Mouse::getPosition(window)), window);
+    }
+    if (!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) draggingVolume.reset();
 }
 
 void SettingsDialog::draw(sf::RenderWindow& window, const sf::Font& font) const {
@@ -156,5 +230,22 @@ void SettingsDialog::draw(sf::RenderWindow& window, const sf::Font& font) const 
         const auto option = languageButtonBounds(i, window);
         drawLanguageChoice(window, font, option, languageNames[i], languageStates[i],
                            currentLanguage == languageOptions[i]);
+    }
+
+    for (std::size_t i = 0; i < volumeValues.size(); ++i) {
+        drawText(window, font, tr(volumeLabels[i]), 24,
+                 bounds.position + sf::Vector2f{148.f, 224.f + static_cast<float>(i) * 60.f},
+                 228.f);
+        const auto trackBounds = volumeTrackBounds(i, window);
+        sf::RectangleShape track(trackBounds.size);
+        track.setPosition(trackBounds.position);
+        track.setFillColor(gold);
+        window.draw(track);
+
+        const auto thumbBounds = volumeThumbBounds(i, window);
+        sf::RectangleShape thumb(thumbBounds.size);
+        thumb.setPosition(thumbBounds.position);
+        thumb.setFillColor(sf::Color::White);
+        window.draw(thumb);
     }
 }

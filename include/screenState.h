@@ -35,6 +35,8 @@ void updateButtons(
     const std::vector<ButtonBinding>& buttons
 );
 
+void updateUISoundEffectsVolume();
+
 bool handleButtonEvent(
     const sf::Event& event,
     const sf::RenderWindow& window,

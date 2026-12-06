@@ -74,6 +74,8 @@ enum class TextId {
     RulesEmpty,
     RulesOpenFailed,
     LanguageLabel,
+    BackgroundVolumeLabel,
+    SoundEffectsLabel,
     Count
 };
 

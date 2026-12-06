@@ -2,6 +2,7 @@
 
 #include "screenState.h"
 #include <array>
+#include <optional>
 
 void drawSettingsButton(sf::RenderWindow& window, sf::FloatRect bounds,
                         const ButtonState& state);
@@ -9,12 +10,17 @@ void drawSettingsButton(sf::RenderWindow& window, sf::FloatRect bounds,
 class SettingsDialog {
 private:
     bool opened = false;
+    std::optional<std::size_t> draggingVolume;
     ButtonState backState;
     std::array<ButtonState, 3> languageStates{};
     sf::FloatRect panelBounds(const sf::RenderWindow& window) const;
     sf::FloatRect backButtonBounds(const sf::RenderWindow& window) const;
     sf::FloatRect languageButtonBounds(std::size_t index,
                                        const sf::RenderWindow& window) const;
+    sf::FloatRect volumeTrackBounds(std::size_t index, const sf::RenderWindow& window) const;
+    sf::FloatRect volumeThumbBounds(std::size_t index, const sf::RenderWindow& window) const;
+    void updateVolumeFromMouse(std::size_t index, sf::Vector2f position,
+                               const sf::RenderWindow& window);
     std::vector<ButtonBinding> buttons(const sf::RenderWindow& window);
 
 public:

@@ -16,6 +16,8 @@ using namespace std;
 #include "SettingsDialog.h"
 
 GameMode gameMode = GameMode::Null;
+float BackgroundMusicVolume = 30.f;
+float SoundEffectsVolume = 50.f;
 
 int main() {
     sf::RenderWindow window(
@@ -28,7 +30,7 @@ int main() {
     sf::Music backgroundMusic;
     if (backgroundMusic.openFromFile("assets/sounds/music.wav")) {
         backgroundMusic.setLooping(true);
-        backgroundMusic.setVolume(30.f);
+        backgroundMusic.setVolume(BackgroundMusicVolume);
         backgroundMusic.play();
     } else {
         std::cerr << "Cannot load background music\n";
@@ -82,10 +84,14 @@ int main() {
     sf::Sound captureSound(captureBuffer);
 
     const auto playMoveSounds = [&](int capturedBefore) {
-        if (placeStoneSoundLoaded) placeStoneSound.play();
+        if (placeStoneSoundLoaded) {
+            placeStoneSound.setVolume(SoundEffectsVolume);
+            placeStoneSound.play();
+        }
         const Board& board = game.getBoard();
         if (captureSoundLoaded &&
             board.blackCaptured + board.whiteCaptured > capturedBefore) {
+            captureSound.setVolume(SoundEffectsVolume);
             captureSound.play();
         }
     };
@@ -417,6 +423,12 @@ int main() {
         saveSlotDialog.updateButtonStates(window, !confirmDialog.isOpen());
         ruleDialog.updateButtonStates(window);
         settingsDialog.updateButtonStates(window);
+        if (settingsDialog.isOpen()) {
+            backgroundMusic.setVolume(BackgroundMusicVolume);
+            placeStoneSound.setVolume(SoundEffectsVolume);
+            captureSound.setVolume(SoundEffectsVolume);
+            updateUISoundEffectsVolume();
+        }
 
         window.clear();
         window.draw(backgroundSprite);

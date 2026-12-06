@@ -1,7 +1,40 @@
 #include "screenState.h"
+#include "constants.h"
 #include <SFML/Audio.hpp>
 #include <algorithm>
 #include <stdexcept>
+
+namespace {
+struct UISoundEffect {
+    sf::SoundBuffer buffer;
+    bool loaded;
+    sf::Sound sound;
+
+    explicit UISoundEffect(const char* path)
+        : loaded(buffer.loadFromFile(path)), sound(buffer) {}
+};
+
+UISoundEffect& clickEffect() {
+    static UISoundEffect effect("assets/sounds/ui-click.wav");
+    return effect;
+}
+
+UISoundEffect& hoverEffect() {
+    static UISoundEffect effect("assets/sounds/ui-hover.wav");
+    return effect;
+}
+
+void playUISoundEffect(UISoundEffect& effect) {
+    if (!effect.loaded) return;
+    effect.sound.setVolume(SoundEffectsVolume);
+    effect.sound.play();
+}
+} // namespace
+
+void updateUISoundEffectsVolume() {
+    clickEffect().sound.setVolume(SoundEffectsVolume);
+    hoverEffect().sound.setVolume(SoundEffectsVolume);
+}
 
 bool handleButtonEvent(
     const sf::Event& event,
@@ -27,13 +60,7 @@ bool handleButtonEvent(
             state.hovered = bounds.contains(window.mapPixelToCoords(mouse->position));
             const bool clicked = state.pressed && state.hovered;
             state.pressed = false;
-            if (clicked) {
-                static sf::SoundBuffer clickBuffer;
-                static const bool clickSoundLoaded =
-                    clickBuffer.loadFromFile("assets/sounds/ui-click.wav");
-                static sf::Sound clickSound(clickBuffer);
-                if (clickSoundLoaded) clickSound.play();
-            }
+            if (clicked) playUISoundEffect(clickEffect());
             return clicked;
         }
     }
@@ -55,13 +82,7 @@ void updateButtonState(
     const auto mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
     const bool wasHovered = state.hovered;
     state.hovered = bounds.contains(mousePos);
-    if (state.hovered && !wasHovered) {
-        static sf::SoundBuffer hoverBuffer;
-        static const bool hoverSoundLoaded =
-            hoverBuffer.loadFromFile("assets/sounds/ui-hover.wav");
-        static sf::Sound hoverSound(hoverBuffer);
-        if (hoverSoundLoaded) hoverSound.play();
-    }
+    if (state.hovered && !wasHovered) playUISoundEffect(hoverEffect());
     if (!sf::Mouse::isButtonPressed(sf::Mouse::Button::Left)) {
         state.pressed = false;
     }

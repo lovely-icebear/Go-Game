@@ -1,7 +1,7 @@
 #include "Language.h"
 #include <iterator>
 
-Language currentLanguage = Language::Vietnamese;
+Language currentLanguage = Language::English;
 
 namespace {
 // Columns follow Language: English, simplified Chinese, Vietnamese.
@@ -68,6 +68,8 @@ const char* const translations[][3] = {
     {"No rules available in the rules file.", "规则文件中没有内容。", "Tệp luật chơi không có nội dung."},
     {"Cannot open the rules file.", "无法打开规则文件。", "Không thể mở tệp luật chơi."},
     {"Language:", "语言：", "Ngôn ngữ:"},
+    {"BG Volume:", "背景音乐音量：", "Nhạc nền:"},
+    {"Sound Effects:", "音效：", "Hiệu ứng:"},
 };
 static_assert(std::size(translations) == static_cast<std::size_t>(TextId::Count));
 } // namespace
