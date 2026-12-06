@@ -13,6 +13,7 @@ using namespace std;
 #include "SaveSlotDialog.h"
 #include "ConfirmDialog.h"
 #include "RuleDialog.h"
+#include "SettingsDialog.h"
 
 GameMode gameMode = GameMode::Null;
 
@@ -95,13 +96,22 @@ int main() {
     SaveSlotDialog saveSlotDialog;
     ConfirmDialog confirmDialog;
     RuleDialog ruleDialog;
+    SettingsDialog settingsDialog;
     ButtonState ruleButtonState;
+    ButtonState settingsButtonState;
     ConfirmKind pendingConfirmation = ConfirmKind::Closed;
 
     const auto ruleButtonBounds = [&]() -> sf::FloatRect {
         const auto& view = window.getView();
         return {view.getCenter() + view.getSize() / 2.f - sf::Vector2f{89.f, 89.f},
                 {65.f, 65.f}};
+    };
+
+    const auto settingsButtonBounds = [&]() -> sf::FloatRect {
+        const auto& view = window.getView();
+        const auto topRight = view.getCenter() +
+            sf::Vector2f{view.getSize().x / 2.f, -view.getSize().y / 2.f};
+        return {topRight + sf::Vector2f{-89.f, 24.f}, {65.f, 65.f}};
     };
 
     const auto isAITurn = [&]() {
@@ -113,7 +123,8 @@ int main() {
 
     const auto buttonBindings = [&](bool blocked) -> std::vector<ButtonBinding> {
         const bool enabled = !blocked && !isAITurn() &&
-            !confirmDialog.isOpen() && !saveSlotDialog.isOpen() && !ruleDialog.isOpen();
+            !confirmDialog.isOpen() && !saveSlotDialog.isOpen() &&
+            !ruleDialog.isOpen() && !settingsDialog.isOpen();
         const bool homeEnabled = enabled && screen == Screen::Home;
         const bool modeEnabled = enabled && screen == Screen::ModeSelect;
         const bool markingDead = game.isMarkingDead();
@@ -123,8 +134,12 @@ int main() {
             game.getBoard().isGameOver() >= 0 && !markingDead;
         const auto center = window.getView().getCenter();
         return {
+            {settingsButtonBounds(), settingsButtonState,
+             !blocked && !settingsDialog.isOpen() && !ruleDialog.isOpen() &&
+             !confirmDialog.isOpen() && !saveSlotDialog.isOpen()},
             {ruleButtonBounds(), ruleButtonState,
-             !ruleDialog.isOpen() && !confirmDialog.isOpen() && !saveSlotDialog.isOpen()},
+             !blocked && !settingsDialog.isOpen() && !ruleDialog.isOpen() &&
+             !confirmDialog.isOpen() && !saveSlotDialog.isOpen()},
             {homeButton.getModeButton(), homeButton.modeState, homeEnabled},
             {modeSelectButton.getBoardSizeButton(), modeSelectButton.boardSizeState, modeEnabled && gameMode != GameMode::AImode},
             {modeSelectButton.getTwoPlayersModeButton(), modeSelectButton.twoPlayersState, modeEnabled && gameMode == GameMode::Null},
@@ -157,7 +172,7 @@ int main() {
         }
         if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
             !confirmDialog.isOpen() && !ruleDialog.isOpen() &&
-            game.getBoard().isGameOver() < 0) {
+            !settingsDialog.isOpen() && game.getBoard().isGameOver() < 0) {
             const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
                 ? game.blackPlayer : game.whitePlayer;
             if (player.type == PlayerType::AI) {
@@ -188,6 +203,17 @@ int main() {
             }
 
             handleButtonsEvent(*event, window, buttonBindings(blockInputThisFrame));
+
+            if (settingsDialog.isOpen()) {
+                blockInputThisFrame = true;
+                settingsDialog.handleEvent(*event, window);
+                continue;
+            }
+            if (settingsButtonState.clicked) {
+                settingsDialog.open();
+                blockInputThisFrame = true;
+                continue;
+            }
 
             if (ruleDialog.isOpen()) {
                 blockInputThisFrame = true;
@@ -303,7 +329,8 @@ int main() {
                         (game.getBoard().isGameOver() < 0 || game.isMarkingDead()) &&
                         window.hasFocus()) {
                         const auto pos = window.mapPixelToCoords(mouse->position);
-                        const bool overButton = ruleButtonBounds().contains(pos) ||
+                        const bool overButton = settingsButtonBounds().contains(pos) ||
+                            ruleButtonBounds().contains(pos) ||
                             gamePageButton.isBackButtonClick(pos) ||
                             (game.isMarkingDead() &&
                              gamePageButton.getFinishButton().contains(pos)) ||
@@ -383,6 +410,7 @@ int main() {
         confirmDialog.updateButtonStates(window);
         saveSlotDialog.updateButtonStates(window, !confirmDialog.isOpen());
         ruleDialog.updateButtonStates(window);
+        settingsDialog.updateButtonStates(window);
 
         window.clear();
         window.draw(backgroundSprite);
@@ -394,14 +422,17 @@ int main() {
         }
         else if (screen == Screen::Playing) {
             drawPlaying(window, ui, font, gamePageButton);
-            if (!saveSlotDialog.isOpen() && !confirmDialog.isOpen() && !ruleDialog.isOpen()) {
+            if (!saveSlotDialog.isOpen() && !confirmDialog.isOpen() &&
+                !ruleDialog.isOpen() && !settingsDialog.isOpen()) {
                 ui.drawHoverStone(window);
             }
         }
         drawRuleButton(window, ruleButtonBounds(), ruleButtonState);
+        drawSettingsButton(window, settingsButtonBounds(), settingsButtonState);
         saveSlotDialog.draw(window, font);
         confirmDialog.draw(window, font);
         ruleDialog.draw(window, font);
+        settingsDialog.draw(window, font);
         window.display();
     }
 
