@@ -5,6 +5,7 @@
 #include <locale>
 #include <sstream>
 #include <stdexcept>
+#include "ModeSelectPage.h"
 
 namespace {
 
@@ -228,13 +229,9 @@ void drawGameResultPanel(
     overlay.setFillColor(sf::Color(0, 0, 0, 160));
     window.draw(overlay);
 
-    // Thay đường dẫn này bằng đường dẫn skin panel của bạn
-    sf::Texture panelTexture;
-    if (!panelTexture.loadFromFile("assets/ui/information-panel.png")) {
-        // Xử lý lỗi nếu cần
-        printf("Failed to load information panel texture\n");
-        return;
-    }
+    // Loaded once (static) instead of reading the PNG from disk every frame.
+    static const sf::Texture panelTexture =
+        loadActionButtonTexture("assets/ui/information-panel.png");
 
     sf::Sprite panel(panelTexture);
 
@@ -262,4 +259,56 @@ void drawGameResultPanel(
                false, gamePageButton.resultModeState);
     drawButton(window, font, gamePageButton.getResultHomeButton(center), tr(TextId::Home),
                false, gamePageButton.resultHomeState);
+}
+
+void handleGamePageRelease(
+    GamePageButton& gamePageButton,
+    Game& game,
+    Screen& screen,
+    SaveSlotDialog& saveSlotDialog,
+    ConfirmDialog& confirmDialog,
+    ConfirmKind& pendingConfirmation
+) {
+    // Result panel (game over and dead stones already confirmed)
+    if (game.getBoard().isGameOver() >= 0 && !game.isMarkingDead()) {
+        if (gamePageButton.playAgainState.clicked) {
+            game.reset();
+        }
+        else if (gamePageButton.resultModeState.clicked) {
+            screen = Screen::ModeSelect;
+            gameMode = GameMode::Null;
+        }
+        else if (gamePageButton.resultHomeState.clicked) {
+            screen = Screen::Home;
+        }
+        return;
+    }
+
+    if (gamePageButton.backState.clicked) {
+        screen = Screen::ModeSelect;
+        gameMode = GameMode::Null;
+    }
+    else if (gamePageButton.saveGameState.clicked) {
+        saveSlotDialog.open(SaveSlotMode::Save);
+    }
+    else if (gamePageButton.finishState.clicked) {
+        game.confirmDead();
+    }
+    else if (gamePageButton.passState.clicked) {
+        game.pass();
+    }
+    else if (gamePageButton.undoState.clicked) {
+        game.undo();
+    }
+    else if (gamePageButton.redoState.clicked) {
+        game.redo();
+    }
+    else if (gamePageButton.resignState.clicked) {
+        pendingConfirmation = ConfirmKind::Resign;
+        confirmDialog.open(pendingConfirmation);
+    }
+    else if (gamePageButton.resetState.clicked) {
+        pendingConfirmation = ConfirmKind::Reset;
+        confirmDialog.open(pendingConfirmation);
+    }
 }

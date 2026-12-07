@@ -6,4 +6,7 @@ go
 go.exe
 test_game
 test_game.cpp
-save/
+# save slots are created at runtime
+saves/
+GoGame
+*.tmp

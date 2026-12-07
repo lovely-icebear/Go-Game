@@ -1,7 +1,9 @@
 #include "board.h"
 
-Board::Board(int s) : size(s), KO_row(-1), KO_col(-1), turn(Turn::Black),
-      grid(s, std::vector<Piece>(s, Piece::Empty)), winner(-1), passCount(0), blackCaptured(0), whiteCaptured(0), gameOver(false) {}
+// Initialise members in the same order they are declared in board.h (avoids -Wreorder).
+Board::Board(int s) : blackCaptured(0), whiteCaptured(0), size(s), KO_row(-1), KO_col(-1),
+      passCount(0), winner(-1), gameOver(false), turn(Turn::Black),
+      grid(s, std::vector<Piece>(s, Piece::Empty)) {}
 const int MAX_DIRECTION = 4;
 const int dx[] = {1, -1, 0, 0};
 const int dy[] = {0, 0, 1, -1};
@@ -164,6 +166,10 @@ int Board::isGameOver() const { // return -1 if not, 0 if A wins, 1 if B wins
     if (!gameOver) return -1;
     if (winner != -1) return winner;      
     return getScore(Player::A) > getScore(Player::B) ? 0 : 1;
+}
+
+bool Board::hasResigned() const {
+    return gameOver && winner != -1;
 }
 
 int Board::getPass() const {

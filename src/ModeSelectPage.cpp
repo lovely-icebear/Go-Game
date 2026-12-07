@@ -100,3 +100,56 @@ void drawModeSelect(
         );
     }
 }
+
+void handleModeSelectRelease(
+    ModeSelectButton& modeSelectButton,
+    Game& game,
+    Screen& screen,
+    SaveSlotDialog& saveSlotDialog
+) {
+    const int size = boardSize[modeSelectButton.boardSizeID];
+
+    if (gameMode == GameMode::Null) {
+        if (modeSelectButton.twoPlayersState.clicked) {
+            gameMode = GameMode::TwoPlayer;
+            game = Game(size);
+            setTwoPlayersMode(game);
+            screen = Screen::Playing;
+        }
+        else if (modeSelectButton.aiState.clicked) {
+            gameMode = GameMode::AImode;
+        }
+        else if (modeSelectButton.loadGameState.clicked) {
+            saveSlotDialog.open(SaveSlotMode::Load);
+        }
+    }
+    else if (gameMode == GameMode::AImode) {
+        if (modeSelectButton.humanColorState.clicked) {
+            modeSelectButton.humanColor =
+                modeSelectButton.humanColor == Turn::Black ? Turn::White : Turn::Black;
+        }
+        else if (modeSelectButton.easyAIState.clicked) {
+            game = Game(size);
+            setEasyAIMode(game, modeSelectButton.humanColor);
+            screen = Screen::Playing;
+        }
+        else if (modeSelectButton.mediumAIState.clicked) {
+            game = Game(size);
+            setMediumAIMode(game, modeSelectButton.humanColor);
+            screen = Screen::Playing;
+        }
+        else if (modeSelectButton.hardAIState.clicked) {
+            game = Game(size);
+            setHardAIMode(game, modeSelectButton.humanColor);
+            screen = Screen::Playing;
+        }
+    }
+
+    if (modeSelectButton.backState.clicked) {
+        if (gameMode == GameMode::AImode) gameMode = GameMode::Null;
+        else screen = Screen::Home;
+    }
+    else if (modeSelectButton.boardSizeState.clicked) {
+        (modeSelectButton.boardSizeID += 1) %= nBoardSize;
+    }
+}

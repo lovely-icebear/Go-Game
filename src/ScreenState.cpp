@@ -220,34 +220,30 @@ void drawBackButton(sf::RenderWindow& window, sf::FloatRect bounds,
     drawIconButton(window, bounds, texture, state);
 }
 
+namespace {
+sf::Texture loadIconTexture(const char* path) {
+    sf::Texture texture;
+    if (!texture.loadFromFile(path)) {
+        throw std::runtime_error(std::string("Cannot load button texture: ") + path);
+    }
+    texture.setSmooth(true);
+    return texture;
+}
+} // namespace
+
+// Textures are loaded once (static) instead of from disk on every frame.
 void drawUndoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled,
                     const ButtonState& state) {
-    sf::Texture texture;
-    if (!enabled) {
-        if (!texture.loadFromFile("assets/ui/UndoButtonDisabled.png")) {
-            throw std::runtime_error("Cannot load undo button texture");
-        }
-    } else {
-        if (!texture.loadFromFile("assets/ui/UndoButton.png")) {
-            throw std::runtime_error("Cannot load undo button texture");
-        }
-    }
-
-    drawIconButton(window, bounds, texture, enabled ? state : ButtonState{});
+    static const sf::Texture enabledTexture = loadIconTexture("assets/ui/UndoButton.png");
+    static const sf::Texture disabledTexture = loadIconTexture("assets/ui/UndoButtonDisabled.png");
+    drawIconButton(window, bounds, enabled ? enabledTexture : disabledTexture,
+                   enabled ? state : ButtonState{});
 }
 
 void drawRedoButton(sf::RenderWindow& window, sf::FloatRect bounds, bool enabled,
                     const ButtonState& state) {
-    sf::Texture texture;
-    if (!enabled) {
-        if (!texture.loadFromFile("assets/ui/RedoButtonDisabled.png")) {
-            throw std::runtime_error("Cannot load redo button texture");
-        }
-    } else {
-        if (!texture.loadFromFile("assets/ui/RedoButton.png")) {
-            throw std::runtime_error("Cannot load redo button texture");
-        }
-    }
-
-    drawIconButton(window, bounds, texture, enabled ? state : ButtonState{});
+    static const sf::Texture enabledTexture = loadIconTexture("assets/ui/RedoButton.png");
+    static const sf::Texture disabledTexture = loadIconTexture("assets/ui/RedoButtonDisabled.png");
+    drawIconButton(window, bounds, enabled ? enabledTexture : disabledTexture,
+                   enabled ? state : ButtonState{});
 }

@@ -1,4 +1,6 @@
 #include <iostream>
+#include <chrono>
+#include <future>
 #include <SFML/Audio.hpp>
 using namespace std;
 
@@ -121,11 +123,18 @@ int main() {
     };
 
     const auto isAITurn = [&]() {
-        if (screen != Screen::Playing || game.getBoard().isGameOver() >= 0) return false;
-        const auto& player = game.getBoard().getTurn() == Turn::Black
-            ? game.blackPlayer : game.whitePlayer;
-        return player.type == PlayerType::AI;
+        return screen == Screen::Playing && game.isAITurn();
     };
+
+    // The AI runs on a worker thread so the window keeps drawing and responding.
+    // aiEngine is only used by that one worker (at most one search at a time).
+    AI aiEngine;
+    std::future<Cell> aiFuture;
+    int aiStartedAtMove = -1;
+    auto aiStartTime = std::chrono::steady_clock::now();
+    // Minimum "thinking" time so very fast (Easy) moves do not appear instantly.
+    const auto aiMinThinkTime = std::chrono::milliseconds(350);
+    const auto aiThinking = [&]() { return aiFuture.valid(); };
 
     const auto buttonBindings = [&](bool blocked) -> std::vector<ButtonBinding> {
         const bool enabled = !blocked && !isAITurn() &&
@@ -182,36 +191,44 @@ int main() {
             game.captureNotification.updateRemainTime();
             game.captureNotification.updateNotice(game.getBoard());
         }
-        if (screen == Screen::Playing && !saveSlotDialog.isOpen() &&
-            !confirmDialog.isOpen() && !ruleDialog.isOpen() &&
-            !settingsDialog.isOpen() && game.getBoard().isGameOver() < 0) {
-            const PlayerConfig& player = game.getBoard().getTurn() == Turn::Black
-                ? game.blackPlayer : game.whitePlayer;
-            if (player.type == PlayerType::AI) {
-                blockInputThisFrame = true;
-                const Board& board = game.getBoard();
-                const int capturedBefore = board.blackCaptured + board.whiteCaptured;
-                if (game.aiMove() == MoveResult::Success &&
-                    game.getBoard().getLastMove().row >= 0) {
-                    playMoveSounds(capturedBefore);
+        const bool dialogOpen =
+            saveSlotDialog.isOpen() || confirmDialog.isOpen() || ruleDialog.isOpen();
+        if (aiThinking()) {
+            blockInputThisFrame = true;
+            const bool ready =
+                aiFuture.wait_for(std::chrono::seconds(0)) == std::future_status::ready &&
+                std::chrono::steady_clock::now() - aiStartTime >= aiMinThinkTime;
+            // Apply the move once it is ready and no dialog is covering the board.
+            if (ready && !dialogOpen) {
+                const Cell move = aiFuture.get();   // makes aiFuture invalid again
+                // Ignore the result if the game changed while the AI was thinking.
+                if (isAITurn() && game.getCurrentMove() == aiStartedAtMove) {
+                    const Board& board = game.getBoard();
+                    const int capturedBefore = board.blackCaptured + board.whiteCaptured;
+                    if (game.applyAIMove(move) == MoveResult::Success &&
+                        game.getBoard().getLastMove().row >= 0) {
+                        playMoveSounds(capturedBefore);
+                    }
                 }
             }
+        }
+        else if (isAITurn() && !dialogOpen) {
+            blockInputThisFrame = true;
+            const Board snapshot = game.getBoard();          // the worker gets its own copy
+            const AIDifficulty level = game.currentDifficulty();
+            aiStartedAtMove = game.getCurrentMove();
+            aiStartTime = std::chrono::steady_clock::now();
+            aiFuture = std::async(std::launch::async, [&aiEngine, snapshot, level]() {
+                return Game::computeAIMove(aiEngine, snapshot, level);
+            });
         }
         while (const auto event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 window.close();
                 continue;
             }
-            if (screen == Screen::Playing &&
-                !saveSlotDialog.isOpen() &&
-                game.getBoard().isGameOver() < 0) {
-                const PlayerConfig& currentPlayer =
-                    game.getBoard().getTurn() == Turn::Black
-                        ? game.blackPlayer : game.whitePlayer;
-
-                if (currentPlayer.type == PlayerType::AI) {
-                    blockInputThisFrame = true;
-                }
+            if (isAITurn() || aiThinking()) {
+                blockInputThisFrame = true;
             }
 
             handleButtonsEvent(*event, window, buttonBindings(blockInputThisFrame));
@@ -282,56 +299,8 @@ int main() {
             else if (screen == Screen::ModeSelect) {
                 if (const auto* mouse =
                         event->getIf<sf::Event::MouseButtonReleased>()) {
-
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        if (gameMode == GameMode::Null) {
-                            if (modeSelectButton.twoPlayersState.clicked) {
-                                gameMode = GameMode::TwoPlayer;
-                                game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setTwoPlayersMode(game);
-                                screen = Screen::Playing;
-                            }
-                            else if (modeSelectButton.aiState.clicked) {
-                                gameMode = GameMode::AImode;
-                            }
-                            else if (modeSelectButton.loadGameState.clicked) {
-                            saveSlotDialog.open(SaveSlotMode::Load);
-                            }
-                        }
-                        else if (gameMode == GameMode::AImode) {
-                            if (modeSelectButton.humanColorState.clicked) {
-                                modeSelectButton.humanColor =
-                                    modeSelectButton.humanColor == Turn::Black ? Turn::White : Turn::Black;
-                            }
-                            else if (modeSelectButton.easyAIState.clicked) {
-                                game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setEasyAIMode(game, modeSelectButton.humanColor);
-                                screen = Screen::Playing;
-                            }
-                            
-                            else if (modeSelectButton.mediumAIState.clicked) {
-                                game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setMediumAIMode(game, modeSelectButton.humanColor);
-                                screen = Screen::Playing;
-                            }
-
-                            else if (modeSelectButton.hardAIState.clicked) {
-                                game = Game(boardSize[modeSelectButton.boardSizeID]);
-                                setHardAIMode(game, modeSelectButton.humanColor);
-                                screen = Screen::Playing;
-                            }
-                        }
-                        if (modeSelectButton.backState.clicked) {
-                            if (gameMode == GameMode::AImode) {
-                                gameMode = GameMode::Null;
-                            }
-                            else {
-                                screen = Screen::Home;
-                            }
-                        }
-                        else if (modeSelectButton.boardSizeState.clicked) {
-                            (modeSelectButton.boardSizeID += 1) %= nBoardSize;
-                        }
+                        handleModeSelectRelease(modeSelectButton, game, screen, saveSlotDialog);
                     }
                 }
             }
@@ -363,59 +332,11 @@ int main() {
                 }
                 if (const auto* mouse = event->getIf<sf::Event::MouseButtonReleased>()) {
                     if (mouse->button == sf::Mouse::Button::Left) {
-                        if (game.getBoard().isGameOver() >= 0 && !game.isMarkingDead()) {
-                            if (gamePageButton.playAgainState.clicked) {
-                                game.reset();
-                            }
-                            else if (gamePageButton.resultModeState.clicked) {
-                                screen = Screen::ModeSelect;
-                                gameMode = GameMode::Null;
-                            }
-                            else if (gamePageButton.resultHomeState.clicked) {
-                                screen = Screen::Home;
-                            }
-                            continue;
-                        }
-
-                        if (gamePageButton.backState.clicked) {
-                            screen = Screen::ModeSelect;
-                            gameMode = GameMode::Null;
-                        }
-                        
-                        else if (gamePageButton.saveGameState.clicked) {
-                            saveSlotDialog.open(SaveSlotMode::Save);
-                        }
-
-                        else if (gamePageButton.finishState.clicked) {
-                            game.confirmDead();
-                        }
-
-                        else if (gamePageButton.passState.clicked) {
-                            game.pass();
-                        }
-
-                        else if (gamePageButton.undoState.clicked) {
-                            game.undo();
-                        }
-
-                        else if (gamePageButton.redoState.clicked) {
-                            game.redo();
-                        }
-
-                        else if (gamePageButton.resignState.clicked) {
-                            pendingConfirmation = ConfirmKind::Resign;
-                            confirmDialog.open(pendingConfirmation);
-                        }
-
-                        else if (gamePageButton.resetState.clicked) {
-                            pendingConfirmation = ConfirmKind::Reset;
-                            confirmDialog.open(pendingConfirmation);
-                        }
-
+                        handleGamePageRelease(gamePageButton, game, screen, saveSlotDialog,
+                                              confirmDialog, pendingConfirmation);
                     }
                 }
             }
-            
         }
         if (!window.isOpen()) break;
         updateButtons(window, buttonBindings(blockInputThisFrame));
