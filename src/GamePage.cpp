@@ -56,7 +56,7 @@ void drawPanelText(sf::RenderWindow& window, const sf::Font& font,
                    const std::string& value, unsigned int size,
                    sf::Vector2f position, sf::Color color,
                    float maxWidth, bool centered = false) {
-    sf::Text text(font, value, size);
+    sf::Text text(font, utf8(value), size);
     text.setFillColor(color);
     const auto bounds = text.getLocalBounds();
     const float scale = bounds.size.x > maxWidth
@@ -78,7 +78,7 @@ void drawFinishButton(sf::RenderWindow& window, const sf::Font& font,
     auto center = bounds.getCenter();
     if (state.pressed && state.hovered) center.y += 2.f;
     else if (state.hovered) center.y -= 2.f;
-    drawPanelText(window, font, "FINISH", 26, center,
+    drawPanelText(window, font, tr(TextId::Finish), 26, center,
                   sf::Color(255, 239, 203), bounds.size.x - 48.f, true);
 }
 
@@ -111,11 +111,11 @@ void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
         window.draw(stone);
     }
 
-    const std::string type = config.type == PlayerType::AI ? "AI" : "Human";
+    const std::string type = config.type == PlayerType::AI ? tr(TextId::AI) : tr(TextId::Human);
     drawPanelText(window, font, type, 15,
                   position + sf::Vector2f{80.f, 47.f}, cream, 159.f);
     // PlayerConfig currently has no name field; use stable display names.
-    drawPanelText(window, font, black ? "Player A" : "Player B", 20,
+    drawPanelText(window, font, black ? tr(TextId::PlayerA) : tr(TextId::PlayerB), 20,
                   position + sf::Vector2f{80.f, 27.f}, cream, 159.f);
     // The third information line at y + 67 is intentionally left blank.
 
@@ -130,16 +130,16 @@ void drawPlayerPanel(sf::RenderWindow& window, const sf::Font& font,
                 if (board.at(r, c) == piece && game.isDead(r, c)) --pieces;
     }
     const double territory = total - pieces - komi;
-    const std::array<const char*, 3> labels{{"P", "T", "K"}};
+    const std::array<TextId, 3> labels{{TextId::Pieces, TextId::Territory, TextId::Komi}};
     const std::array<double, 3> values{{pieces, territory, komi}};
     const std::array<float, 3> centers{{48.f, 124.f, 198.f}};
     for (std::size_t i = 0; i < values.size(); ++i) {
-        drawPanelText(window, font, labels[i], 12,
+        drawPanelText(window, font, tr(labels[i]), 12,
                       position + sf::Vector2f{centers[i], 96.f}, cream, 60.f, true);
         drawPanelText(window, font, formatScore(values[i]), 15,
                       position + sf::Vector2f{centers[i], 110.f}, cream, 60.f, true);
     }
-    drawPanelText(window, font, "SCORE", 12,
+    drawPanelText(window, font, tr(TextId::Score), 12,
                   position + sf::Vector2f{282.f, 33.f}, brown, 80.f, true);
     drawPanelText(window, font, formatScore(total), 30,
                   position + sf::Vector2f{282.f, 74.f}, brown, 82.f, true);
@@ -170,9 +170,9 @@ void drawPlaying(
     drawIconButton(window, gamePageButton.getPassButton(), passTexture,
                    gamePageButton.passState);
     if (ui.game.isMarkingDead()) {
-        drawText(window, font, "Select dead groups", 24, {872.f, 440.f});
-        drawText(window, font, "Click again to unmark", 20, {872.f, 475.f});
-        drawText(window, font, "Press FINISH to confirm", 20, {872.f, 510.f});
+        drawText(window, font, tr(TextId::SelectDeadGroups), 24, {872.f, 440.f}, 344.f);
+        drawText(window, font, tr(TextId::UnmarkDeadGroups), 20, {872.f, 475.f}, 344.f);
+        drawText(window, font, tr(TextId::ConfirmDeadGroups), 20, {872.f, 510.f}, 344.f);
         drawFinishButton(window, font, gamePageButton);
     }
     drawUndoButton(window, gamePageButton.getUndoButton(), ui.game.canUndo(), gamePageButton.undoState);
@@ -186,19 +186,23 @@ void drawPlaying(
             window, font,
             gamePageButton.getLastMoveStateName(ui),
             24,
-            gamePageButton.getLastMoveStateNamePosition()
+            gamePageButton.getLastMoveStateNamePosition(), 344.f
         );
         ui.game.noticeRemainTime--;
     }
 
     if (ui.game.captureNotification.getNotice().first != -1) {
         auto noticeType = ui.game.captureNotification.getNotice();
-        std::string notice = (noticeType.first == 1 ? "Black" : "White") + std::string(" captures ") + std::to_string(noticeType.second) + std::string(noticeType.second == 1 ? " stone!" : " stones!"); 
+        const TextId noticeId = noticeType.first == 1
+            ? (noticeType.second == 1 ? TextId::BlackCapturesOne : TextId::BlackCapturesMany)
+            : (noticeType.second == 1 ? TextId::WhiteCapturesOne : TextId::WhiteCapturesMany);
+        const std::string notice = tr(noticeId, std::to_string(noticeType.second));
         drawText(
             window, font,
             notice,
             24,
-            {gamePageButton.getCaptureNotificationPosition().x, gamePageButton.getCaptureNotificationPosition().y}
+            {gamePageButton.getCaptureNotificationPosition().x, gamePageButton.getCaptureNotificationPosition().y},
+            344.f
         );
         ui.game.captureNotification.updateRemainTime();
     }
@@ -240,20 +244,20 @@ void drawGameResultPanel(
     panel.setPosition(center - sf::Vector2f{400.f, 200.f});
     window.draw(panel);
 
-    drawText(window, font, "GAME OVER",
+    drawText(window, font, tr(TextId::GameOver),
              30, center + sf::Vector2f{0.f, -100.f});
     drawText(window, font,
-             result == 0 ? "Winner: Black" : "Winner: White",
+             result == 0 ? tr(TextId::WinnerBlack) : tr(TextId::WinnerWhite),
              24, center + sf::Vector2f{0.f, -45.f});
     drawText(window, font,
-             result == 0 ? "Loser: White" : "Loser: Black",
+             result == 0 ? tr(TextId::LoserWhite) : tr(TextId::LoserBlack),
              24, center);
 
-    drawButton(window, font, gamePageButton.getPlayAgainButton(center), "PLAY AGAIN",
+    drawButton(window, font, gamePageButton.getPlayAgainButton(center), tr(TextId::PlayAgain),
                false, gamePageButton.playAgainState);
-    drawButton(window, font, gamePageButton.getResultModeButton(center), "GAME MODE",
+    drawButton(window, font, gamePageButton.getResultModeButton(center), tr(TextId::GameMode),
                false, gamePageButton.resultModeState);
-    drawButton(window, font, gamePageButton.getResultHomeButton(center), "HOME",
+    drawButton(window, font, gamePageButton.getResultHomeButton(center), tr(TextId::Home),
                false, gamePageButton.resultHomeState);
 }
 

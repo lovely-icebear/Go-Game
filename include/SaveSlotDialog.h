@@ -8,7 +8,8 @@ enum class SaveSlotMode { Closed, Save, Load };
 class SaveSlotDialog {
 private:
     SaveSlotMode mode = SaveSlotMode::Closed;
-    std::string message;
+    TextId message = TextId::None;
+    int savedSlot = 0;
     std::array<ButtonState, 3> slotStates{};
     ButtonState closeState;
     sf::FloatRect slotButton(int index) const;

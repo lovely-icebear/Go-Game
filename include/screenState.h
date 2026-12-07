@@ -2,6 +2,7 @@
 
 #include "board.h"
 #include "boardUI.h"
+#include "Language.h"
 #include <vector>
 
 
@@ -34,6 +35,8 @@ void updateButtons(
     const std::vector<ButtonBinding>& buttons
 );
 
+void updateUISoundEffectsVolume();
+
 bool handleButtonEvent(
     const sf::Event& event,
     const sf::RenderWindow& window,
@@ -54,7 +57,8 @@ void drawText(
     const sf::Font& font,
     const std::string& str,
     unsigned int size,
-    sf::Vector2f position
+    sf::Vector2f position,
+    float maxWidth = 0.f
 ) ;
 
 void drawButton(

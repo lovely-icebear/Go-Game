@@ -1,7 +1,7 @@
 #include "boardUI.h"
 
 BoardUI::BoardUI(Game& g) : game(g) {
-    if (!font.openFromFile("assets/fonts/DejaVuSans.ttf")) {
+    if (!font.openFromFile("assets/fonts/NotoSansCJK-Regular.ttc")) {
         throw std::runtime_error("Cannot load font");
     }
     if (!boardTexture.loadFromFile("assets/boards/kaya-wood.png")) {

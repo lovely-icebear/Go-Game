@@ -6,13 +6,13 @@ void drawHome(
     const HomePageButton& homeButton
 ) {
     drawText(
-        window, font, "GO GAME",
+        window, font, tr(TextId::GameTitle),
         60, {640.f, 180.f}
     );
 
     drawButton(
         window, font,
         homeButton.getModeButton(),
-        "GAME MODE", false, homeButton.modeState
+        tr(TextId::GameMode), false, homeButton.modeState
     );
 }

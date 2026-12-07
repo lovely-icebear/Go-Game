@@ -1,0 +1,14 @@
+- Bàn cờ: Đặt quân tại các giao điểm trên bàn cờ (9×9, 13×13 hoặc 19×19). Đen đi trước, sau đó hai bên luân phiên đi.
+- Khí: Các giao điểm trống liền kề một quân theo hướng trên, dưới, trái và phải. Những quân cùng màu nối liền tạo thành một nhóm và có thể dùng chung khí.
+- Bắt quân: Khi một nước đi làm nhóm quân đối phương hết khí, toàn bộ nhóm đó bị lấy khỏi bàn cờ.
+- Nước đi không hợp lệ:
+    + Đặt quân ngoài bàn cờ hoặc tại vị trí đã có quân.
+    + Tự sát: Làm nhóm quân của mình hết khí, trừ khi nước đi đó bắt được quân đối phương.
+    + Ko: Không được lập tức bắt lại một quân tại vị trí quân của mình vừa bị bắt. Phải đi ở nơi khác trước.
+- Bỏ lượt và đầu hàng: Có thể bỏ lượt thay vì đặt quân. Hai lần bỏ lượt liên tiếp sẽ kết thúc ván cờ. Đầu hàng đồng nghĩa với việc đối phương thắng.
+- Tính điểm: Số quân của mình trên bàn cộng với các giao điểm trống chỉ do quân của mình bao quanh. Trắng được cộng 7,5 điểm bù (komi), nên không có hòa. Hãy bắt các quân chết trước khi bỏ lượt, vì mọi quân còn trên bàn đều được tính là sống.
+- Thao tác: Có thể dùng Hoàn tác, Làm lại, Chơi lại, Lưu và Tải.
+- Đối thủ máy: Mỗi bên có thể do người hoặc máy điều khiển. Máy có ba mức độ:
+    + Dễ: Đi gần như ngẫu nhiên, phù hợp để học luật.
+    + Trung bình: Dự đoán trước một nước đáp trả của bạn nhưng đôi khi mắc lỗi.
+    + Khó: Dự đoán nhiều nước phía trước và luôn chọn nước mà máy đánh giá tốt nhất.

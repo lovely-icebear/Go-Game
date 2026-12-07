@@ -18,7 +18,8 @@ bool SaveSlotDialog::isOpen() const {
 
 void SaveSlotDialog::open(SaveSlotMode newMode) {
     mode = newMode;
-    message.clear();
+    message = TextId::None;
+    savedSlot = 0;
     slotStates = {};
     closeState = {};
 }
@@ -36,7 +37,7 @@ bool SaveSlotDialog::handleClick(sf::Vector2f pos, Game& game) {
 
         if (mode == SaveSlotMode::Load) {
             if (!game.loadFromFile(path)) {
-                message = "Cannot load: missing or invalid save file.";
+                message = TextId::LoadFailed;
                 return false;
             }
             mode = SaveSlotMode::Closed;
@@ -46,9 +47,10 @@ bool SaveSlotDialog::handleClick(sf::Vector2f pos, Game& game) {
         std::error_code error;
         std::filesystem::create_directories("saves", error);
         if (error || !game.saveToFile(path)) {
-            message = "Cannot save. Check the folder and permissions.";
+            message = TextId::SaveFailed;
         } else {
-            message = "Saved to Slot " + std::to_string(i + 1) + ".";
+            message = TextId::SavedToSlot;
+            savedSlot = i + 1;
         }
         return false;
     }
@@ -102,19 +104,20 @@ void SaveSlotDialog::draw(
     window.draw(panel);
 
     drawText(window, font,
-             mode == SaveSlotMode::Save ? "SAVE GAME" : "LOAD GAME",
+             mode == SaveSlotMode::Save ? tr(TextId::SaveGame) : tr(TextId::LoadGameTitle),
              32, {640.f, 220.f});
 
     for (int i = 0; i < 3; ++i) {
-        std::string label = "Slot " + std::to_string(i + 1)
+        std::string label = tr(TextId::SlotLabel, std::to_string(i + 1))
                           + ": slot" + std::to_string(i + 1) + ".save";
         std::error_code error;
         const bool exists = std::filesystem::exists(slotPath(i), error);
-        if (error) label += " (Unavailable)";
-        else if (!exists) label += " (Empty)";
+        if (error) label += tr(TextId::SlotUnavailable);
+        else if (!exists) label += tr(TextId::SlotEmpty);
         drawButton(window, font, slotButton(i), label, false, slotStates[i]);
     }
 
-    drawButton(window, font, closeButton, "CLOSE", false, closeState);
-    drawText(window, font, message, 18, {640.f, 615.f});
+    drawButton(window, font, closeButton, tr(TextId::Close), false, closeState);
+    drawText(window, font, tr(message, std::to_string(savedSlot)), 18,
+             {640.f, 615.f}, 472.f);
 }
